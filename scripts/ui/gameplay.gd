@@ -492,6 +492,8 @@ func _show_loss() -> void:
 
 
 func _open_pause() -> void:
+	if _busy or _ending:
+		return
 	if _pause_overlay == null or _pause_overlay.visible:
 		return
 	_pause_overlay.configure(String(level.get("title", "Pattern")), level_index + 1, state.moves, state.progress_ratio())

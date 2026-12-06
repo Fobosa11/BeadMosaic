@@ -9,7 +9,6 @@ const SAVE_PATH := "user://beadmosaic_profile.cfg"
 const SAVE_VERSION := 1
 const ENERGY_MAX := 100
 const ENERGY_REGEN_SECONDS := 150
-const MAX_LEVELS := 12
 
 var coins: int = 1225
 var energy: int = 54
@@ -133,15 +132,14 @@ func is_level_unlocked(index: int) -> bool:
 
 
 func complete_level(index: int, level_id: String, moves: int, stars: int, reward: int = 45) -> void:
-	if index + 1 > unlocked_count:
-		unlocked_count = mini(MAX_LEVELS, index + 2)
+	unlocked_count = maxi(unlocked_count, index + 2)
 	if not best_moves.has(level_id) or moves < int(best_moves[level_id]):
 		best_moves[level_id] = moves
 	if not best_stars.has(level_id) or stars > int(best_stars[level_id]):
 		best_stars[level_id] = stars
 	coins += reward
 	energy = mini(ENERGY_MAX, energy + 2)
-	selected_level = maxi(selected_level, mini(index + 1, MAX_LEVELS - 1))
+	selected_level = maxi(selected_level, index + 1)
 	save_profile()
 	profile_changed.emit()
 

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" width="900" height="900">
+  <title>Prism</title>
+  <metadata><![CDATA[{
+    "id": "prism",
+    "title": "Prism",
+    "subtitle": "A four-facet gem that splits the light into colour.",
+    "order": 3,
+    "difficulty": 2,
+    "bead_radius": 17.0,
+    "tray_capacity": 36,
+    "tray_columns": 12,
+    "seed": 515091,
+    "motif": "gem",
+    "par_moves": 26
+  }]]></metadata>
+  <g stroke="#26324b" stroke-width="0" stroke-linejoin="round">
+    <polygon fill="#FF6B7D" points="450,72 206,272 118,540 450,510"/>
+    <polygon fill="#FFC857" points="450,72 694,272 782,540 450,510"/>
+    <polygon fill="#4DB8FF" points="450,510 118,540 450,856"/>
+    <polygon fill="#9A7BFF" points="450,510 782,540 450,856"/>
+  </g>
+</svg>

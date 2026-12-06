@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fbff"/>
+      <stop offset="1" stop-color="#cfe4ff"/>
+    </linearGradient>
+    <linearGradient id="petalA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb46e"/>
+      <stop offset="1" stop-color="#ff716d"/>
+    </linearGradient>
+    <linearGradient id="petalB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#89e3c1"/>
+      <stop offset="1" stop-color="#30b9b0"/>
+    </linearGradient>
+    <linearGradient id="petalC" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8bd7ff"/>
+      <stop offset="1" stop-color="#5792ff"/>
+    </linearGradient>
+    <linearGradient id="petalD" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d3a6ff"/>
+      <stop offset="1" stop-color="#9272ff"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#3a4d77" flood-opacity=".24"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g filter="url(#shadow)">
+    <circle cx="256" cy="148" r="74" fill="url(#petalA)" stroke="#293655" stroke-width="12"/>
+    <circle cx="364" cy="256" r="74" fill="url(#petalC)" stroke="#293655" stroke-width="12"/>
+    <circle cx="256" cy="364" r="74" fill="url(#petalD)" stroke="#293655" stroke-width="12"/>
+    <circle cx="148" cy="256" r="74" fill="url(#petalB)" stroke="#293655" stroke-width="12"/>
+    <circle cx="256" cy="256" r="66" fill="#ffe37a" stroke="#293655" stroke-width="12"/>
+  </g>
+  <g fill="#ffffff" opacity=".55">
+    <circle cx="236" cy="130" r="17"/>
+    <circle cx="342" cy="236" r="17"/>
+    <circle cx="236" cy="344" r="17"/>
+    <circle cx="126" cy="236" r="17"/>
+  </g>
+  <g fill="#293655">
+    <circle cx="274" cy="148" r="8"/>
+    <circle cx="382" cy="274" r="8"/>
+    <circle cx="274" cy="364" r="8"/>
+    <circle cx="166" cy="274" r="8"/>
+  </g>
+</svg>

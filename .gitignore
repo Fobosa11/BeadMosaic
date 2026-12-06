@@ -1,0 +1,37 @@
+# Godot 4 editor and import cache
+.godot/
+*.translation
+
+# Imported/exported binaries and local builds
+build/
+dist/
+*.apk
+*.aab
+*.idsig
+*.pck
+*.zip
+export_presets.local.cfg
+
+# Android/Gradle local state
+.gradle/
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/
+*.keystore
+*.jks
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local saves and captures that should not be committed
+screenshots-local/
+*.log
+user://

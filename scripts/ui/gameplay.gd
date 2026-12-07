@@ -95,7 +95,6 @@ func _build_ui() -> void:
 	_build_board()
 	_build_tray()
 	_build_boosters()
-	_build_footer()
 	_build_overlays()
 	_fade_layer = ColorRect.new()
 	_fade_layer.color = BeadPalette.BG_TOP
@@ -106,52 +105,52 @@ func _build_ui() -> void:
 
 
 func _build_header() -> void:
-	var gear := BeadUI.round_button("gear", 78.0, Color(1.0, 1.0, 1.0, 0.90), BeadPalette.INK)
-	gear.position = Vector2(48.0, 42.0)
-	gear.tooltip_text = "Pause and options"
-	gear.pressed.connect(_open_pause)
-	_content.add_child(gear)
-	var restart := BeadUI.round_button("restart", 78.0, Color(1.0, 1.0, 1.0, 0.90), BeadPalette.INK)
-	restart.position = Vector2(138.0, 42.0)
+	var pause := BeadUI.round_button("pause", 96.0, Color(1.0, 1.0, 1.0, 0.90), BeadPalette.INK)
+	pause.position = Vector2(24.0, 32.0)
+	pause.tooltip_text = "Pause and options"
+	pause.pressed.connect(_open_pause)
+	_content.add_child(pause)
+	var restart := BeadUI.round_button("restart", 96.0, Color(1.0, 1.0, 1.0, 0.90), BeadPalette.INK)
+	restart.position = Vector2(132.0, 32.0)
 	restart.tooltip_text = "Restart pattern"
 	restart.pressed.connect(_reload_level)
 	_content.add_child(restart)
 
 	var level_pill := BeadUI.panel(Color(0.35, 0.65, 0.99, 1.0), 31, Color(1.0, 1.0, 1.0, 0.50), 2, 9)
-	level_pill.position = Vector2(399.0, 44.0)
-	level_pill.size = Vector2(282.0, 68.0)
+	level_pill.position = Vector2(240.0, 38.0)
+	level_pill.size = Vector2(250.0, 84.0)
 	_content.add_child(level_pill)
-	_level_label = BeadUI.display_label("LEVEL %02d" % (level_index + 1), 25, BeadPalette.PAPER, 600)
+	_level_label = BeadUI.display_label("LEVEL %02d" % (level_index + 1), 32, BeadPalette.PAPER, 700)
 	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	level_pill.add_child(_level_label)
 
-	var energy_pill := _make_stat_pill("bolt", BeadPalette.SKY, "100/100", 154.0)
-	energy_pill.position = Vector2(720.0, 48.0)
+	var energy_pill := _make_stat_pill("bolt", BeadPalette.SKY, "100/100", 250.0)
+	energy_pill.position = Vector2(506.0, 38.0)
 	_content.add_child(energy_pill)
 	_energy_label = energy_pill.get_meta("value_label") as Label
 
-	var coin_pill := _make_stat_pill("coin", BeadPalette.GOLD, "1 225", 148.0)
-	coin_pill.position = Vector2(886.0, 48.0)
+	var coin_pill := _make_stat_pill("coin", BeadPalette.GOLD, "1 225", 278.0)
+	coin_pill.position = Vector2(770.0, 38.0)
 	_content.add_child(coin_pill)
 	_coin_label = coin_pill.get_meta("value_label") as Label
 
 
 func _make_stat_pill(icon: String, icon_color: Color, text: String, width: float) -> PanelContainer:
 	var pill := BeadUI.panel(Color(1.0, 1.0, 1.0, 0.92), 30, Color(1.0, 1.0, 1.0, 0.85), 2, 8)
-	pill.custom_minimum_size = Vector2(width, 60.0)
-	pill.size = Vector2(width, 60.0)
+	pill.custom_minimum_size = Vector2(width, 84.0)
+	pill.size = Vector2(width, 84.0)
 	var margin := MarginContainer.new()
-	BeadUI.set_margins(margin, 12, 8, 12, 8)
+	BeadUI.set_margins(margin, 14, 10, 14, 10)
 	pill.add_child(margin)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	margin.add_child(row)
 	var icon_view := IconView.new()
-	icon_view.custom_minimum_size = Vector2(30.0, 30.0)
+	icon_view.custom_minimum_size = Vector2(42.0, 42.0)
 	icon_view.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(icon_view)
 	icon_view.configure(icon, icon_color, 0.88)
-	var value := BeadUI.display_label(text, 23, BeadPalette.INK, 600)
+	var value := BeadUI.display_label(text, 32, BeadPalette.INK, 700)
 	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(value)
 	pill.set_meta("value_label", value)
@@ -160,12 +159,11 @@ func _make_stat_pill(icon: String, icon_color: Color, text: String, width: float
 
 func _build_board() -> void:
 	_board = BeadBoardView.new()
-	_board.position = Vector2(24.0, 136.0)
-	_board.size = Vector2(1032.0, 1044.0)
+	_board.position = Vector2(54.0, 138.0)
+	_board.size = Vector2(972.0, 1022.0)
 	_board.group_drag_started.connect(_on_group_drag_started)
 	_board.group_drag_moved.connect(_on_group_drag_moved)
 	_board.group_drag_ended.connect(_on_group_drag_ended)
-	_board.segment_tapped.connect(_on_segment_tapped)
 	_board.resized.connect(_sync_tray_bead_size)
 	_content.add_child(_board)
 
@@ -173,36 +171,37 @@ func _build_board() -> void:
 func _build_tray() -> void:
 	var tray_panel := BeadUI.panel(Color(1.0, 1.0, 1.0, 0.94), 30, Color(1.0, 1.0, 1.0, 0.85), 2, 16)
 	tray_panel.name = "TrayPanel"
-	tray_panel.position = Vector2(24.0, 1200.0)
-	tray_panel.size = Vector2(1032.0, 320.0)
+	tray_panel.position = Vector2(32.0, 1178.0)
+	tray_panel.size = Vector2(1016.0, 360.0)
 	_content.add_child(tray_panel)
 	var margin := MarginContainer.new()
-	BeadUI.set_margins(margin, 30, 16, 30, 18)
+	BeadUI.set_margins(margin, 18, 12, 18, 14)
 	tray_panel.add_child(margin)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 4)
+	column.add_theme_constant_override("separation", 2)
 	margin.add_child(column)
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 16)
 	column.add_child(header)
-	var caption := BeadUI.label("BUFFER", 18, BeadPalette.INK_FAINT, 700, true)
+	var caption := BeadUI.label("BUFFER", 24, BeadPalette.INK_FAINT, 700, true)
 	header.add_child(caption)
 	var expand := Control.new()
 	expand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	expand.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(expand)
-	_stats_label = BeadUI.label("MOVES 00  ·  SORTED 25%", 15, BeadPalette.alpha(BeadPalette.INK_FAINT, 0.90), 700)
+	_stats_label = BeadUI.label("MOVES 00  ·  SORTED 25%", 20, BeadPalette.alpha(BeadPalette.INK_FAINT, 0.90), 700)
 	_stats_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(_stats_label)
 	var buffer_gap := Control.new()
 	buffer_gap.custom_minimum_size = Vector2(24.0, 0.0)
 	buffer_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(buffer_gap)
-	_buffer_label = BeadUI.display_label("0 / 36", 21, BeadPalette.INK, 600)
+	_buffer_label = BeadUI.display_label("0 / 36", 24, BeadPalette.INK, 700)
 	header.add_child(_buffer_label)
 	_tray = BeadTrayView.new()
+	_tray.set_board_view(_board)
 	_tray.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_tray.custom_minimum_size = Vector2(0.0, 260.0)
+	_tray.custom_minimum_size = Vector2(0.0, 282.0)
 	_tray.tray_drag_started.connect(_on_tray_drag_started)
 	_tray.tray_drag_moved.connect(_on_tray_drag_moved)
 	_tray.tray_drag_ended.connect(_on_tray_drag_ended)
@@ -211,9 +210,9 @@ func _build_tray() -> void:
 
 func _build_boosters() -> void:
 	var row := HBoxContainer.new()
-	row.position = Vector2(32.0, 1544.0)
-	row.size = Vector2(1016.0, 220.0)
-	row.add_theme_constant_override("separation", 16)
+	row.position = Vector2(32.0, 1550.0)
+	row.size = Vector2(1016.0, 244.0)
+	row.add_theme_constant_override("separation", 10)
 	_content.add_child(row)
 	var config := [
 		["broom", "Broom", 60, BeadPalette.CORAL],
@@ -222,20 +221,12 @@ func _build_boosters() -> void:
 	]
 	for entry in config:
 		var tile := BoosterTile.new()
-		tile.custom_minimum_size = Vector2(320.0, 210.0)
+		tile.custom_minimum_size = Vector2(330.0, 240.0)
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tile.configure(String(entry[0]), String(entry[1]), int(entry[2]), entry[3])
 		tile.pressed.connect(_use_booster.bind(String(entry[0])))
 		row.add_child(tile)
 		_booster_tiles[String(entry[0])] = tile
-
-
-func _build_footer() -> void:
-	var footer := BeadUI.label("OFFLINE BY DESIGN  ·  NO TIMERS  ·  v1.1", 13, BeadPalette.alpha(BeadPalette.INK_FAINT, 0.68), 700)
-	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	footer.position = Vector2(48.0, 1832.0)
-	footer.size = Vector2(984.0, 24.0)
-	_content.add_child(footer)
 
 
 func _build_overlays() -> void:
@@ -281,7 +272,7 @@ func _on_group_drag_started(segment_index: int, cell_index: int, group_cells: Ar
 	if _busy or _ending or state == null:
 		return
 	_busy = true
-	_board.set_interactive(false)
+	_tray.set_interactive(false)
 	_refresh_booster_states()
 
 
@@ -292,115 +283,63 @@ func _on_group_drag_moved(global_position: Vector2) -> void:
 
 func _on_group_drag_ended(global_position: Vector2, target_segment: int) -> void:
 	if _ending or state == null:
-		_busy = false
-		_board.set_interactive(true)
-		_refresh_booster_states()
-		_update_hud()
+		_finish_drag()
 		return
-	
-	var source_segment := int(_board._drag_segment)
-	var color := int(_board._drag_group["color"])
-	
-	if target_segment >= 0 and target_segment != source_segment:
-		var target_color := state.get_segment_target(target_segment)
-		if target_color == color and state.can_deposit(target_segment):
-			var bead_ids := _board._drag_group["bead_ids"]
-			var empty_count := state.empty_count(target_segment)
-			var tray_free := state.free_tray_space()
-			var to_place := min(empty_count, bead_ids.size())
-			var overflow := bead_ids.size() - to_place
-			
-			var source_global := global_position
-			var source_local := _board.get_global_transform().affine_inverse() * source_global
-			
-			var result := state.deposit_into_segment(target_segment)
-			if bool(result.get("ok", false)):
-				SaveManager.haptic(12)
-				var spawn_positions := {}
-				var i := 0
-				for entry: Dictionary in result.get("added", []):
-					if i < to_place:
-						var id := int(entry["bead_id"])
-						spawn_positions[id] = source_local
-						i += 1
-				_board.sync_from_state(true, spawn_positions, {})
-				
-				if overflow > 0 and tray_free >= overflow:
-					var tray_center := _tray_center_local()
-					for j in range(to_place, bead_ids.size()):
-						var id := bead_ids[j]
-						if _board._visuals.has(id):
-							_board._visuals[id]["remove_when_done"] = true
-							_board._start_motion(_board._visuals[id], tray_center, FLIGHT_DURATION * 0.86, -80.0 * _board._scale, 0.18, false, true)
-				elif overflow > 0:
-					_board._return_group_to_origin()
-					_toast.show_message("No space in buffer for extra crystals.", 2.2, BeadPalette.AMBER)
-					_busy = false
-					_board.set_interactive(true)
-					_refresh_booster_states()
-					_update_hud()
-					return
-			else:
-				_board._return_group_to_origin()
-				_busy = false
-				_board.set_interactive(true)
-				_refresh_booster_states()
-				_update_hud()
-				return
+	var drag: Dictionary = _board._drag_group
+	var was_dragged := _board._drag_activated
+	if not was_dragged:
+		_finish_drag()
+		return
+
+	var source_segment := int(drag["segment"])
+	var source_cell := int(drag["source_cell"])
+	var color := int(drag["color"])
+	if target_segment < 0 and _tray.get_global_rect().has_point(global_position):
+		var extract_result := state.extract_group(source_segment, source_cell)
+		if bool(extract_result.get("ok", false)):
+			SaveManager.haptic(12)
+			var extract_exit_positions := {}
+			var tray_center := _tray_center_local()
+			for bead_id: int in drag["bead_ids"]:
+				extract_exit_positions[bead_id] = tray_center
+			_board.sync_from_state(true, {}, extract_exit_positions)
+			_tray.queue_redraw()
 		else:
 			_board._return_group_to_origin()
+			if String(extract_result.get("reason", "")) == "buffer_full":
+				_toast.show_message("The buffer has no room for this group.", 2.0, BeadPalette.AMBER)
+	elif target_segment >= 0 and target_segment != source_segment and state.get_segment_target(target_segment) == color:
+		var move_result := state.move_group_into_segment(source_segment, source_cell, target_segment)
+		if bool(move_result.get("ok", false)):
+			SaveManager.haptic(12)
+			var move_exit_positions := {}
+			var tray_center := _tray_center_local()
+			for bead_id: int in move_result.get("overflow_bead_ids", []):
+				move_exit_positions[int(bead_id)] = tray_center
+			_board.sync_from_state(true, {}, move_exit_positions)
+			_tray.queue_redraw()
+			if int(move_result.get("overflow", 0)) > 0:
+				_toast.show_message("%d placed; %d extra moved to the buffer." % [
+					int(move_result.get("placed", 0)),
+					int(move_result.get("overflow", 0)),
+				], 1.8, BeadPalette.PAPER)
+		else:
+			_board._return_group_to_origin()
+			if String(move_result.get("reason", "")) == "buffer_full":
+				_toast.show_message("No room in the buffer for the extra crystals.", 2.0, BeadPalette.AMBER)
 	else:
 		_board._return_group_to_origin()
-	
-	_busy = false
-	_board.set_interactive(true)
-	_refresh_booster_states()
-	_update_hud()
+
+	_finish_drag()
 	_check_end()
 
 
-func _on_segment_tapped(segment_index: int) -> void:
-	if _busy or _ending or state == null:
-		return
-	if not state.can_deposit(segment_index):
-		var target_color := state.get_segment_target_color(segment_index)
-		var count := state.tray_count_of(target_color)
-		if count <= 0:
-			_toast.show_message("Collect some %s crystals first." % BeadPalette.human_name(target_color).to_lower(), 1.8, BeadPalette.PAPER)
-		elif state.empty_count(segment_index) <= 0:
-			_toast.show_message("That shape is already full.", 1.8, BeadPalette.PAPER)
-		else:
-			_toast.show_message("No room to pour these crystals here.", 1.8, BeadPalette.PAPER)
-		SaveManager.haptic(8)
-		return
-	_busy = true
-	_board.set_interactive(false)
-	_refresh_booster_states()
-	var source_global := _tray.color_center_global(state.get_segment_target(segment_index))
-	var result := state.deposit_into_segment(segment_index)
-	if not bool(result.get("ok", false)):
-		_busy = false
-		_board.set_interactive(true)
-		_refresh_booster_states()
-		return
-	SaveManager.haptic(12)
-	var source_local := _board.get_global_transform().affine_inverse() * source_global
-	var spawn_positions := {}
-	for entry: Dictionary in result.get("added", []):
-		var id := int(entry["bead_id"])
-		spawn_positions[id] = source_local
-	_board.sync_from_state(true, spawn_positions, {})
-	_tray.queue_redraw()
-	await get_tree().create_timer(0.55).timeout
-	if not is_inside_tree():
-		return
+func _finish_drag() -> void:
 	_busy = false
-	_board.set_interactive(true)
+	_board.set_interactive(not _ending)
+	_tray.set_interactive(not _ending)
+	_refresh_booster_states()
 	_update_hud()
-	var remaining := state.tray_count_of(state.get_segment_target(segment_index))
-	if remaining > 0:
-		_toast.show_message("%d placed  ·  %d extra returned to the buffer." % [int(result.get("count", 0)), remaining], 2.2, BeadPalette.PAPER)
-	_check_end()
 
 
 func _on_tray_drag_started(color_index: int, count: int, slot_indices: Array[int]) -> void:
@@ -412,51 +351,33 @@ func _on_tray_drag_started(color_index: int, count: int, slot_indices: Array[int
 
 
 func _on_tray_drag_moved(global_position: Vector2) -> void:
-	pass
+	if _tray._drag_activated:
+		_board.set_drop_preview(_tray._drag_color, global_position)
 
 
 func _on_tray_drag_ended(global_position: Vector2, target_segment: int) -> void:
-	if _ending or state == null:
-		_busy = false
-		_board.set_interactive(true)
-		_refresh_booster_states()
-		_update_hud()
+	_board.clear_drop_preview()
+	if _ending or state == null or not _tray._drag_activated:
+		_finish_drag()
 		return
-	
 	var color := _tray._drag_color
-	
-	if target_segment >= 0:
-		var target_color := state.get_segment_target(target_segment)
-		if target_color == color and state.can_deposit(target_segment):
-			var source_global := global_position
-			var source_local := _board.get_global_transform().affine_inverse() * source_global
-			
-			var result := state.deposit_into_segment(target_segment)
-			if bool(result.get("ok", false)):
-				SaveManager.haptic(12)
-				var spawn_positions := {}
-				for entry: Dictionary in result.get("added", []):
-					var id := int(entry["bead_id"])
-					spawn_positions[id] = source_local
-				_board.sync_from_state(true, spawn_positions, {})
-				_tray.queue_redraw()
-				await get_tree().create_timer(0.55).timeout
-				if not is_inside_tree():
-					return
-				var remaining := state.tray_count_of(color)
-				if remaining > 0:
-					_toast.show_message("%d placed  ·  %d extra remain in buffer." % [int(result.get("count", 0)), remaining], 2.2, BeadPalette.PAPER)
-			else:
-				_toast.show_message("Cannot deposit there.", 1.8, BeadPalette.AMBER)
-		else:
-			_toast.show_message("Color does not match target segment.", 1.8, BeadPalette.AMBER)
+	if target_segment >= 0 and state.get_segment_target(target_segment) == color and state.can_deposit(target_segment):
+		var source_local := _board.get_global_transform().affine_inverse() * global_position
+		var result := state.deposit_into_segment(target_segment)
+		if bool(result.get("ok", false)):
+			SaveManager.haptic(12)
+			var spawn_positions := {}
+			for entry: Dictionary in result.get("added", []):
+				spawn_positions[int(entry["bead_id"])] = source_local
+			_board.sync_from_state(true, spawn_positions, {})
+			_tray.queue_redraw()
+			var remaining := state.tray_count_of(color)
+			if remaining > 0:
+				_toast.show_message("%d placed; %d extra remain in the buffer." % [int(result.get("count", 0)), remaining], 1.8, BeadPalette.PAPER)
 	else:
-		_toast.show_message("Drop on a matching segment to pour.", 1.8, BeadPalette.PAPER)
-	
-	_busy = false
-	_board.set_interactive(true)
-	_refresh_booster_states()
-	_update_hud()
+		_toast.show_message("Drop on an empty segment with the matching color.", 1.8, BeadPalette.PAPER)
+
+	_finish_drag()
 	_check_end()
 
 
@@ -469,6 +390,7 @@ func _use_booster(kind: String) -> void:
 		return
 	_busy = true
 	_board.set_interactive(false)
+	_tray.set_interactive(false)
 	_refresh_booster_states()
 	var before_ids := _board_bead_ids()
 	var before_center := _tray_center_local()
@@ -485,6 +407,7 @@ func _use_booster(kind: String) -> void:
 	if not bool(result.get("ok", false)):
 		_busy = false
 		_board.set_interactive(true)
+		_tray.set_interactive(true)
 		_refresh_booster_states()
 		var reason := String(result.get("reason", ""))
 		if reason == "no_target":
@@ -522,6 +445,7 @@ func _use_booster(kind: String) -> void:
 	_tray.queue_redraw()
 	_busy = false
 	_board.set_interactive(true)
+	_tray.set_interactive(true)
 	_update_hud()
 	_check_end()
 	if not _ending and kind == "broom":
@@ -567,11 +491,13 @@ func _check_end() -> void:
 	if state.won:
 		_ending = true
 		_board.set_interactive(false)
+		_tray.set_interactive(false)
 		_refresh_booster_states()
 		_show_win()
 	elif state.lost:
 		_ending = true
 		_board.set_interactive(false)
+		_tray.set_interactive(false)
 		_refresh_booster_states()
 		_show_loss()
 
@@ -613,6 +539,7 @@ func _on_pause_resume() -> void:
 	if _board != null:
 		_board.motion_enabled = SaveManager.motion_enabled
 	_board.set_interactive(not _busy and not _ending)
+	_tray.set_interactive(not _busy and not _ending)
 
 
 func _reload_level() -> void:
@@ -644,6 +571,7 @@ func _go_to_menu() -> void:
 func _fade_out_and(callback: Callable) -> void:
 	_busy = true
 	_board.set_interactive(false)
+	_tray.set_interactive(false)
 	var tween := create_tween()
 	tween.tween_property(_fade_layer, "modulate:a", 1.0, 0.20)
 	tween.tween_callback(callback)

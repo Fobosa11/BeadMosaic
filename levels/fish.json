@@ -4,7 +4,7 @@
   "subtitle": "A tropical fish in blue, yellow and tangerine.",
   "order": 9,
   "difficulty": 1,
-  "bead_radius": 14.0,
+  "bead_radius": 20.0,
   "tray_capacity": 36,
   "tray_columns": 12,
   "seed": 90009,

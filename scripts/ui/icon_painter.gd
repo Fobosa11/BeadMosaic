@@ -10,6 +10,9 @@ static func draw_icon(canvas: CanvasItem, kind: String, center: Vector2, size: f
 	match kind:
 		"gear":
 			_draw_gear(canvas, center, s, w, color)
+		"pause":
+			canvas.draw_rect(Rect2(center + Vector2(-s * 0.25, -s * 0.34), Vector2(s * 0.17, s * 0.68)), color, true)
+			canvas.draw_rect(Rect2(center + Vector2(s * 0.08, -s * 0.34), Vector2(s * 0.17, s * 0.68)), color, true)
 		"restart":
 			_draw_restart(canvas, center, s, w, color)
 		"broom":

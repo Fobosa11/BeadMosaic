@@ -238,6 +238,82 @@ func deposit_into_segment(segment_index: int) -> Dictionary:
 	return result
 
 
+func move_group_into_segment(source_segment: int, source_cell: int, target_segment: int) -> Dictionary:
+	if won or lost:
+		return {"ok": false, "reason": "finished"}
+	if source_segment < 0 or source_segment >= segments.size() or target_segment < 0 or target_segment >= segments.size():
+		return {"ok": false, "reason": "invalid_segment"}
+	if source_segment == target_segment:
+		return {"ok": false, "reason": "same_segment"}
+	var source_cells: Array = segments[source_segment]["cells"]
+	if source_cell < 0 or source_cell >= source_cells.size():
+		return {"ok": false, "reason": "invalid_cell"}
+	var selected: Dictionary = source_cells[source_cell]
+	if int(selected.get("bead_id", -1)) < 0:
+		return {"ok": false, "reason": "empty_cell"}
+	var color := int(selected["color"])
+	if get_segment_target(target_segment) != color:
+		return {"ok": false, "reason": "wrong_color"}
+	var group := FloodFill.connected_group(source_cells, source_cell)
+	var empty_indices := GravitySolver.empty_cells_top_first(segments[target_segment])
+	var to_place := mini(group.size(), empty_indices.size())
+	var overflow := group.size() - to_place
+	if overflow > free_tray_space():
+		return {"ok": false, "reason": "buffer_full", "required": overflow, "free": free_tray_space()}
+
+	var moved: Array[Dictionary] = []
+	for cell_index in group:
+		var cell: Dictionary = source_cells[cell_index]
+		moved.append({
+			"bead_id": int(cell["bead_id"]),
+			"color": color,
+			"from": cell["pos"],
+		})
+		cell["bead_id"] = -1
+		cell["color"] = -1
+
+	var added: Array[Dictionary] = []
+	for i in to_place:
+		var cell_index: int = empty_indices[i]
+		var cell: Dictionary = segments[target_segment]["cells"][cell_index]
+		cell["bead_id"] = int(moved[i]["bead_id"])
+		cell["color"] = color
+		added.append({
+			"bead_id": int(moved[i]["bead_id"]),
+			"color": color,
+			"target": cell["pos"],
+			"cell": cell_index,
+		})
+	for i in range(to_place, moved.size()):
+		tray.append(color)
+	tray.sort()
+
+	var source_falls := GravitySolver.collapse_segment(segments[source_segment])
+	var target_falls := GravitySolver.collapse_segment(segments[target_segment])
+	for entry in added:
+		var final_cell := _find_cell_by_bead_id(target_segment, int(entry["bead_id"]))
+		if not final_cell.is_empty():
+			entry["target"] = final_cell["pos"]
+	var overflow_bead_ids: Array[int] = []
+	for i in range(to_place, moved.size()):
+		overflow_bead_ids.append(int(moved[i]["bead_id"]))
+	moves += 1
+	_refresh()
+	changed.emit("move_group")
+	return {
+		"ok": true,
+		"segment": target_segment,
+		"color": color,
+		"count": group.size(),
+		"placed": to_place,
+		"overflow": overflow,
+		"added": added,
+		"overflow_bead_ids": overflow_bead_ids,
+		"falls": source_falls + target_falls,
+		"tray_size": tray.size(),
+	}
+
+
 func _deposit_internal(segment_index: int) -> Dictionary:
 	if segment_index < 0 or segment_index >= segments.size():
 		return {"ok": false, "reason": "invalid_segment"}

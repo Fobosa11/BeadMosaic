@@ -7,7 +7,7 @@ extends RefCounted
 
 const CIRCLE_PACK := 1.0
 const EDGE_MARGIN_FACTOR := 0.85
-const BEAD_DIAMETER_FACTOR := 2.2
+const BEAD_DIAMETER_FACTOR := 2.30940107676
 
 
 static func build(segments: Array[Dictionary], bead_radius: float) -> Dictionary:

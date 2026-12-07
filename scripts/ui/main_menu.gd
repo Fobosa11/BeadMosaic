@@ -82,8 +82,6 @@ func _build_ui() -> void:
 	_build_header()
 	_build_hero()
 	_build_gallery()
-	_build_quick_help()
-	_build_footer()
 
 	_toast = ToastBanner.new()
 	_content.add_child(_toast)
@@ -177,12 +175,16 @@ func _build_hero() -> void:
 	var margin := MarginContainer.new()
 	BeadUI.set_margins(margin, 28, 28, 34, 28)
 	card.add_child(margin)
+	var content_column := VBoxContainer.new()
+	content_column.add_theme_constant_override("separation", 14)
+	margin.add_child(content_column)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 30)
-	margin.add_child(row)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content_column.add_child(row)
 
 	_hero_stage = BeadUI.panel(Color(0.80, 0.90, 1.0, 0.62), 36)
-	_hero_stage.custom_minimum_size = Vector2(600.0, 0.0)
+	_hero_stage.custom_minimum_size = Vector2(580.0, 0.0)
 	_hero_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_child(_hero_stage)
 	var stage_margin := MarginContainer.new()
@@ -193,7 +195,7 @@ func _build_hero() -> void:
 	stage_margin.add_child(stage_column)
 	_hero_preview = PatternPreview.new()
 	_hero_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_hero_preview.custom_minimum_size = Vector2(0.0, 680.0)
+	_hero_preview.custom_minimum_size = Vector2(0.0, 560.0)
 	_hero_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage_column.add_child(_hero_preview)
 	var solved_caption := BeadUI.label("SOLVED PREVIEW  ·  EVERY CRYSTAL IN PLACE", 15, BeadPalette.INK_FAINT, 700)
@@ -213,7 +215,7 @@ func _build_hero() -> void:
 	_hero_chip.add_child(chip_margin)
 	_hero_chip_label = BeadUI.label("FEATURED PATTERN", 16, BeadPalette.CORAL, 700, true)
 	chip_margin.add_child(_hero_chip_label)
-	_hero_title = BeadUI.display_label("Flutter", 68, BeadPalette.INK, 700)
+	_hero_title = BeadUI.display_label("Flutter", 58, BeadPalette.INK, 700)
 	_hero_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.add_child(_hero_title)
 	_hero_subtitle = BeadUI.label("", 24, BeadPalette.INK_FAINT, 500)
@@ -225,16 +227,10 @@ func _build_hero() -> void:
 	_hero_best = BeadUI.label("", 19, BeadPalette.INK_FAINT, 500)
 	info.add_child(_hero_best)
 
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	info.add_child(spacer)
-	_play_button = BeadUI.button("Play Level  →", 36, BeadPalette.CORAL, BeadPalette.PAPER, 28, Vector2(0.0, 120.0))
+	_play_button = BeadUI.button("Play Level  →", 42, BeadPalette.CORAL, BeadPalette.PAPER, 28, Vector2(0.0, 120.0))
 	_play_button.custom_minimum_size = Vector2(0.0, 130.0)
 	_play_button.pressed.connect(_on_play_pressed)
-	info.add_child(_play_button)
-	var offline := BeadUI.label("No ads  ·  No internet  ·  Just crystals", 18, BeadPalette.INK_FAINT, 500)
-	offline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	info.add_child(offline)
+	content_column.add_child(_play_button)
 
 
 func _build_gallery() -> void:
@@ -252,16 +248,20 @@ func _build_gallery() -> void:
 	section.add_child(count)
 
 	# Two-column grid for mobile
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(32.0, 1110.0)
+	scroll.size = Vector2(1016.0, 680.0)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_content.add_child(scroll)
 	var gallery := GridContainer.new()
 	gallery.columns = 2
-	gallery.position = Vector2(32.0, 1106.0)
-	gallery.size = Vector2(1016.0, 580.0)
+	gallery.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gallery.add_theme_constant_override("h_separation", 20)
 	gallery.add_theme_constant_override("v_separation", 20)
-	_content.add_child(gallery)
+	scroll.add_child(gallery)
 	for index in levels.size():
 		var card := LevelCard.new()
-		card.custom_minimum_size = Vector2(480.0, 260.0)
+		card.custom_minimum_size = Vector2(480.0, 310.0)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		gallery.add_child(card)
 		var level_id := String(levels[index].get("id", ""))

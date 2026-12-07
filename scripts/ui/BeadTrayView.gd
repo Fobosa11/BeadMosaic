@@ -9,6 +9,8 @@ signal tray_drag_moved(global_position: Vector2)
 signal tray_drag_ended(global_position: Vector2, target_segment: int)
 
 var state: BeadGameState
+var board_view: BeadBoardView
+var interactive: bool = true
 var bead_diameter_px: float = 30.0
 
 var _dragging: bool = false
@@ -16,6 +18,9 @@ var _drag_color: int = -1
 var _drag_slot_indices: Array[int] = []
 var _drag_start_pos: Vector2 = Vector2.ZERO
 var _drag_current_pos: Vector2 = Vector2.ZERO
+var _drag_activated: bool = false
+
+const DRAG_THRESHOLD := 10.0
 
 
 func _ready() -> void:
@@ -27,6 +32,15 @@ func _ready() -> void:
 func set_state(game_state: BeadGameState) -> void:
 	state = game_state
 	queue_redraw()
+
+
+func set_board_view(view: BeadBoardView) -> void:
+	board_view = view
+
+
+func set_interactive(value: bool) -> void:
+	interactive = value
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if value else Control.CURSOR_ARROW
 
 
 func set_bead_diameter_px(value: float) -> void:
@@ -42,7 +56,7 @@ func _draw() -> void:
 	var rows := int(ceil(float(capacity) / float(columns)))
 	var cell_width := size.x / float(columns)
 	var cell_height := size.y / float(rows)
-	var diameter := minf(cell_width * 0.74, cell_height * 0.80)
+	var diameter := minf(cell_width * 0.90, cell_height * 0.88)
 	var radius := diameter * 0.5
 	for index in capacity:
 		var row := index / columns
@@ -57,12 +71,18 @@ func _draw() -> void:
 		draw_arc(center, radius, 0.0, TAU, 24, Color(1.0, 1.0, 1.0, 0.72), 2.0, true)
 		draw_arc(center, radius * 0.86, PI * 0.1, PI * 0.7, 12, Color(0.38, 0.48, 0.66, 0.10), 2.0, true)
 		
-		var is_dragging := _dragging and _drag_slot_indices.has(index)
+		var is_dragging := _drag_activated and _drag_slot_indices.has(index)
 		if index < state.tray.size() and not is_dragging:
 			var color_index := int(state.tray[index])
 			if color_index >= 0 and color_index < state.palette.size():
-				var crystal_size := minf(bead_diameter_px, diameter * 1.08)
+				var crystal_size := minf(74.0, diameter)
 				CrystalLibrary.draw_crystal(self, state.palette[color_index], center, crystal_size, false)
+		elif index < state.tray.size() and is_dragging:
+			var color_index := int(state.tray[index])
+			if color_index >= 0 and color_index < state.palette.size():
+				var offset := _drag_current_pos - _drag_start_pos
+				var crystal_size := minf(74.0, diameter)
+				CrystalLibrary.draw_crystal(self, state.palette[color_index], center + offset, crystal_size, false)
 
 
 func slot_local_position(index: int) -> Vector2:
@@ -99,7 +119,7 @@ func color_center_global(color_index: int) -> Vector2:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if state == null:
+	if state == null or not interactive:
 		return
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
@@ -127,7 +147,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _handle_touch_down(local_position: Vector2) -> void:
-	if _dragging or state == null:
+	if _dragging or state == null or not interactive:
 		return
 	var slot_idx := _pick_slot(local_position)
 	if slot_idx < 0 or slot_idx >= state.tray.size():
@@ -150,6 +170,7 @@ func _handle_touch_down(local_position: Vector2) -> void:
 	_drag_color = color_index
 	_drag_start_pos = local_position
 	_drag_current_pos = local_position
+	_drag_activated = false
 	
 	tray_drag_started.emit(color_index, count, _drag_slot_indices)
 	queue_redraw()
@@ -159,28 +180,23 @@ func _handle_touch_move(local_position: Vector2) -> void:
 	if not _dragging:
 		return
 	_drag_current_pos = local_position
-	tray_drag_moved.emit(local_position)
+	if not _drag_activated and _drag_current_pos.distance_to(_drag_start_pos) >= DRAG_THRESHOLD:
+		_drag_activated = true
+	if _drag_activated:
+		tray_drag_moved.emit(get_global_transform() * local_position)
 	queue_redraw()
 
 
 func _handle_touch_up(local_position: Vector2) -> void:
 	if not _dragging:
 		return
-	var target_segment := _find_segment_at(local_position)
-	tray_drag_ended.emit(local_position, target_segment)
-	
-	if target_segment >= 0:
-		var target_color := state.get_segment_target(target_segment)
-		if target_color == _drag_color and state.can_deposit(target_segment):
-			var result := state.deposit_into_segment(target_segment)
-			if not bool(result.get("ok", false)):
-				_toast_show("Cannot deposit there.", BeadPalette.AMBER)
-		else:
-			_toast_show("Color does not match target segment.", BeadPalette.AMBER)
-	else:
-		_toast_show("Drop on a matching segment to pour.", BeadPalette.PAPER)
+	_handle_touch_move(local_position)
+	var global_position := get_global_transform() * local_position
+	var target_segment := _find_segment_at_global(global_position)
+	tray_drag_ended.emit(global_position, target_segment)
 	
 	_dragging = false
+	_drag_activated = false
 	_drag_color = -1
 	_drag_slot_indices.clear()
 	queue_redraw()
@@ -194,25 +210,15 @@ func _pick_slot(local_position: Vector2) -> int:
 	var rows := int(ceil(float(capacity) / float(columns)))
 	var cell_width := size.x / float(columns)
 	var cell_height := size.y / float(rows)
+	if local_position.x < 0.0 or local_position.y < 0.0 or local_position.x >= size.x or local_position.y >= size.y:
+		return -1
 	var col := int(local_position.x / cell_width)
 	var row := int(local_position.y / cell_height)
-	col = clampi(col, 0, columns - 1)
-	row = clampi(row, 0, rows - 1)
 	return row * columns + col
 
 
-func _find_segment_at(local_position: Vector2) -> int:
-	if state == null:
+func _find_segment_at_global(global_position: Vector2) -> int:
+	if state == null or not is_instance_valid(board_view):
 		return -1
-	var global_pos := get_global_transform() * local_position
-	var board = get_parent().get_parent().get_node_or_null("BeadBoardView")
-	if board:
-		var local := board.get_global_transform().affine_inverse() * global_pos
-		return board._find_segment_at(local)
-	return -1
-
-
-func _toast_show(message: String, color: Color) -> void:
-	var toast = get_parent().get_parent().get_node_or_null("ToastBanner")
-	if toast:
-		toast.show_message(message, 1.8, color)
+	var board_position: Vector2 = board_view.get_global_transform().affine_inverse() * global_position
+	return board_view._find_segment_at(board_position)

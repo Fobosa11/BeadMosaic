@@ -21,7 +21,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	focus_mode = Control.FOCUS_NONE
-	custom_minimum_size = Vector2(184.0, 260.0)
+	custom_minimum_size = Vector2(480.0, 310.0)
 	clip_contents = false
 	mouse_entered.connect(func() -> void:
 		_hovered = true
@@ -44,18 +44,18 @@ func _ready() -> void:
 	add_child(margin)
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override("separation", 1)
+	column.add_theme_constant_override("separation", 4)
 	margin.add_child(column)
 	_preview = PatternPreview.new()
-	_preview.custom_minimum_size = Vector2(0.0, 140.0)
+	_preview.custom_minimum_size = Vector2(0.0, 190.0)
 	_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_preview)
-	_title_label = BeadUI.display_label("Pattern", 18, BeadPalette.INK, 600)
+	_title_label = BeadUI.display_label("Pattern", 28, BeadPalette.INK, 700)
 	_title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	column.add_child(_title_label)
-	_meta_label = BeadUI.label("", 10, BeadPalette.INK_FAINT, 700)
+	_meta_label = BeadUI.label("", 16, BeadPalette.INK_FAINT, 700)
 	column.add_child(_meta_label)
-	_status_label = BeadUI.display_label("", 14, BeadPalette.GOLD, 600)
+	_status_label = BeadUI.display_label("", 20, BeadPalette.GOLD, 700)
 	column.add_child(_status_label)
 
 
@@ -113,7 +113,7 @@ func _draw() -> void:
 	draw_style_box(style, rect)
 	# Subtle accent wash behind the mini artwork.
 	var wash := BeadUI.panel_style(BeadPalette.alpha(accent, 0.10), 18)
-	draw_style_box(wash, Rect2(Vector2(9.0, 9.0), Vector2(size.x - 18.0, 158.0)))
+	draw_style_box(wash, Rect2(Vector2(9.0, 9.0), Vector2(size.x - 18.0, 206.0)))
 	if not unlocked:
 		draw_rect(Rect2(Vector2(1.0, 5.0), size - Vector2(2.0, 10.0)), Color(0.18, 0.24, 0.38, 0.10))
 

@@ -107,47 +107,41 @@ static func _tint_base(color: Color) -> Texture2D:
 
 
 static func draw_crystal(canvas: CanvasItem, color: Color, center: Vector2, diameter: float, shadow: bool = true) -> void:
-	var texture := get_texture(color)
-	if texture == null:
-		# Fallback: draw procedural crystal with dark outline and bright highlight
-		_draw_procedural_crystal(canvas, color, center, diameter)
-		return
 	if shadow:
-		canvas.draw_circle(center + Vector2(0.0, diameter * 0.08), diameter * 0.38, Color(0.08, 0.12, 0.22, 0.22))
-	var rect := Rect2(center - Vector2(diameter, diameter) * 0.5, Vector2(diameter, diameter))
-	canvas.draw_texture_rect(texture, rect, false)
+		canvas.draw_circle(center + Vector2(0.0, diameter * 0.08), diameter * 0.34, Color(0.08, 0.12, 0.22, 0.22))
+	_draw_procedural_crystal(canvas, color, center, diameter)
 
 
 static func _draw_procedural_crystal(canvas: CanvasItem, color: Color, center: Vector2, diameter: float) -> void:
 	var radius := diameter * 0.5
-	var inner_radius := radius * 0.85
-	
-	# Dark outline (hexagon)
-	var outline_points := PackedVector2Array()
+	var outline_color := Color("#1A1A2E")
+	var outline_points := _hex_points(center, radius)
+	var closed_outline := outline_points.duplicate()
+	closed_outline.append(closed_outline[0])
+	canvas.draw_colored_polygon(outline_points, color)
+
+	var facet_points := _hex_points(center, radius * 0.69)
+	canvas.draw_colored_polygon(facet_points, color.lightened(0.24))
 	for i in 6:
-		var angle := PI / 6.0 + i * PI / 3.0
-		outline_points.append(center + Vector2(cos(angle) * radius, sin(angle) * radius))
-	canvas.draw_polyline(outline_points, Color(0.08, 0.10, 0.14, 0.95), 2.5, true)
-	
-	# Inner facets - darker facets
+		canvas.draw_colored_polygon(PackedVector2Array([
+			center,
+			outline_points[i],
+			outline_points[(i + 1) % 6],
+		]), color.darkened(0.10))
+
+	var highlight := PackedVector2Array([
+		center + Vector2(-radius * 0.56, -radius * 0.24),
+		center + Vector2(-radius * 0.30, -radius * 0.58),
+		center + Vector2(-radius * 0.06, -radius * 0.45),
+		center + Vector2(-radius * 0.28, -radius * 0.12),
+	])
+	canvas.draw_colored_polygon(highlight, Color(1.0, 1.0, 1.0, 0.88))
+	canvas.draw_polyline(closed_outline, outline_color, 2.5, true)
+
+
+static func _hex_points(center: Vector2, radius: float) -> PackedVector2Array:
+	var points := PackedVector2Array()
 	for i in 6:
-		var angle1 := PI / 6.0 + i * PI / 3.0
-		var angle2 := PI / 6.0 + (i + 1) * PI / 3.0
-		var p1 := center + Vector2(cos(angle1) * radius, sin(angle1) * radius)
-		var p2 := center + Vector2(cos(angle2) * radius, sin(angle2) * radius)
-		var shade := 0.45 + 0.25 * absf(sin(float(i) * 1.05))
-		var facet_color := Color(color.r * shade, color.g * shade, color.b * shade, 1.0)
-		canvas.draw_colored_polygon(PackedVector2Array([center, p1, p2]), facet_color)
-	
-	# Center highlight
-	var highlight_radius := radius * 0.25
-	canvas.draw_circle(center + Vector2(-radius * 0.15, -radius * 0.15), highlight_radius, Color(1.0, 1.0, 1.0, 0.75))
-	
-	# Outer bright edge highlight
-	for i in 6:
-		var angle := PI / 6.0 + i * PI / 3.0
-		var angle_next := PI / 6.0 + (i + 1) * PI / 3.0
-		if i % 2 == 0:  # Only some edges get highlight
-			var p1 := center + Vector2(cos(angle) * radius * 0.98, sin(angle) * radius * 0.98)
-			var p2 := center + Vector2(cos(angle_next) * radius * 0.98, sin(angle_next) * radius * 0.98)
-			canvas.draw_polyline(PackedVector2Array([p1, p2]), Color(1.0, 1.0, 1.0, 0.6), 2.0, false)
+		var angle := PI / 6.0 + float(i) * PI / 3.0
+		points.append(center + Vector2(cos(angle), sin(angle)) * radius)
+	return points

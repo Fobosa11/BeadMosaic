@@ -86,7 +86,7 @@ static func _load_json(text: String, path: String) -> Dictionary:
 		if polygon.size() < 3 or absf(_polygon_area(polygon)) < 1.0:
 			continue
 		var fill := String(segment.get("target_color", segment.get("fill", "")))
-		var color := _parse_color(fill, SVG_FALLBACK_COLORS[index % SVG_FALLBACK_COLORS.size()])
+		var color := BeadPalette.vibrant_crystal_color(_parse_color(fill, SVG_FALLBACK_COLORS[index % SVG_FALLBACK_COLORS.size()]))
 		var seg_id := String(segment.get("id", "segment_%d" % index))
 		var holes: Array[PackedVector2Array] = []
 		var raw_holes: Variant = segment.get("holes", [])
@@ -147,7 +147,7 @@ static func _load_svg(text: String, path: String) -> Dictionary:
 			continue
 		if fill.is_empty():
 			fill = SVG_FALLBACK_COLORS[index % SVG_FALLBACK_COLORS.size()].to_html(false)
-		var color := _parse_color(fill, SVG_FALLBACK_COLORS[index % SVG_FALLBACK_COLORS.size()])
+		var color := BeadPalette.vibrant_crystal_color(_parse_color(fill, SVG_FALLBACK_COLORS[index % SVG_FALLBACK_COLORS.size()]))
 
 		var polygons: Array[PackedVector2Array] = []
 		match tag:

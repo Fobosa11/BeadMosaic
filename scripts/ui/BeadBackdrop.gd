@@ -1,9 +1,7 @@
 class_name BeadBackdrop
 extends Control
 
-## Soft pastel stage with a giant, almost invisible honeycomb and a few floating
-## bead bouquets. Redrawn only on resize, so it costs practically nothing during
-## gameplay on mobile.
+## Lightweight pastel backdrops for the menu and gameplay screens.
 
 var variant: String = "game"
 
@@ -18,15 +16,16 @@ func _draw() -> void:
 	if s.x <= 1.0 or s.y <= 1.0:
 		return
 	_draw_gradient(s)
+	if variant == "game":
+		return
 	_draw_glows(s)
 	_draw_honeycomb(s)
-	_draw_bouquets(s)
 
 
 func _draw_gradient(s: Vector2) -> void:
 	var steps := 36
-	var top := BeadPalette.BG_TOP
-	var bottom := BeadPalette.BG_BOTTOM
+	var top := Color("#F7F5FC") if variant == "game" else BeadPalette.BG_TOP
+	var bottom := Color("#EAEAF5") if variant == "game" else BeadPalette.BG_BOTTOM
 	for i in steps:
 		var t := float(i) / float(steps - 1)
 		var color := top.lerp(bottom, t)
@@ -35,9 +34,7 @@ func _draw_gradient(s: Vector2) -> void:
 
 func _draw_glows(s: Vector2) -> void:
 	draw_circle(Vector2(s.x * 0.90, s.y * 0.10), s.x * 0.42, Color(1.0, 1.0, 1.0, 0.25))
-	draw_circle(Vector2(s.x * 0.08, s.y * 0.78), s.x * 0.50, Color(0.76, 0.86, 1.0, 0.18))
 	draw_circle(Vector2(s.x * 0.78, s.y * 0.91), s.x * 0.38, Color(1.0, 0.86, 0.77, 0.10))
-	draw_circle(Vector2(s.x * 0.05, s.y * 0.12), s.x * 0.28, Color(1.0, 0.76, 0.84, 0.07))
 
 
 func _draw_honeycomb(s: Vector2) -> void:

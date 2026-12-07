@@ -18,7 +18,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	focus_mode = Control.FOCUS_NONE
-	custom_minimum_size = Vector2(320.0, 210.0)
+	custom_minimum_size = Vector2(320.0, 240.0)
 	mouse_entered.connect(func() -> void:
 		_hovered = true
 		queue_redraw()
@@ -52,8 +52,8 @@ func refresh_state(can_afford: bool, is_busy: bool) -> void:
 
 func _draw() -> void:
 	var width := size.x
-	var center := Vector2(width * 0.5, 76.0)
-	var radius := 72.0
+	var center := Vector2(width * 0.5, 82.0)
+	var radius := 75.0
 	if _hovered and not disabled:
 		draw_circle(center + Vector2(0.0, 4.0), radius + 8.0, BeadPalette.alpha(accent, 0.16))
 	var shadow_color := Color(0.12, 0.17, 0.28, 0.22 if not disabled else 0.10)
@@ -66,17 +66,17 @@ func _draw() -> void:
 	if _hovered and not disabled:
 		draw_arc(center, radius + 7.0, 0.0, TAU, 48, BeadPalette.alpha(accent, 0.62), 3.5, true)
 	var caption_font := BeadUI.display_font(600)
-	var caption_size := caption_font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 30)
+	var caption_size := caption_font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 32)
 	draw_string(
-		caption_font, Vector2(width * 0.5 - caption_size.x * 0.5, 174.0),
-		title, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 30, BeadPalette.INK
+		caption_font, Vector2(width * 0.5 - caption_size.x * 0.5, 180.0),
+		title, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 32, BeadPalette.INK
 	)
-	var pill_width := 140.0
-	var pill_rect := Rect2(Vector2(width * 0.5 - pill_width * 0.5, 186.0), Vector2(pill_width, 36.0))
+	var pill_width := 150.0
+	var pill_rect := Rect2(Vector2(width * 0.5 - pill_width * 0.5, 190.0), Vector2(pill_width, 42.0))
 	var pill_style := BeadUI.panel_style(Color(1.0, 1.0, 1.0, 0.70), 18, BeadPalette.alpha(BeadPalette.INK, 0.06), 1, 0)
 	draw_style_box(pill_style, pill_rect)
 	IconPainter.draw_icon(self, "coin", pill_rect.position + Vector2(20.0, 18.0), 24.0, BeadPalette.GOLD)
 	draw_string(
-		BeadUI.body_font(700), Vector2(pill_rect.position.x + 36.0, pill_rect.position.y + 25.0),
-		str(price), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 22, BeadPalette.INK
+		BeadUI.body_font(700), Vector2(pill_rect.position.x + 38.0, pill_rect.position.y + 30.0),
+		str(price), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 32, BeadPalette.INK
 	)

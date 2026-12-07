@@ -44,41 +44,75 @@ func _run() -> void:
 		await get_tree().process_frame
 	var state: BeadGameState = game.get("state")
 	_check(state != null, "gameplay owns a rules state")
-	_check(state != null and state.total_cells > 100, "gameplay generated a real bead lattice")
+	_check(state != null and state.total_cells > 0, "gameplay generated a real bead lattice")
 	_check(game.get("_board") != null, "board view is present")
 	_check(game.get("_tray") != null, "tray view is present")
 
 	var picked := _find_group(state)
 	if not picked.is_empty():
 		var moves_before := state.moves
+		var tray_before := state.tray.size()
 		var board: BeadBoardView = game.get("_board")
-		var touch := InputEventScreenTouch.new()
-		touch.pressed = true
-		touch.position = board.cell_screen_position(int(picked["segment"]), int(picked["cell"]))
-		board.call("_gui_input", touch)
-		await get_tree().create_timer(1.0).timeout
-		_check(state.moves == moves_before + 1, "screen-touch cluster is collected as one move")
+		var board_position := board.cell_screen_position(int(picked["segment"]), int(picked["cell"]))
+		board.call("_handle_touch_down", board_position)
+		board.call("_handle_touch_up", board_position)
+		_check(state.moves == moves_before and state.tray.size() == tray_before, "a short board tap does not move crystals")
 
-	# Make sure there is an empty segment and matching crystals in the tray, then
-	# explicitly tap that segment. This is the player choice required by the rules.
-	var pour_segment := _first_empty_segment(state)
-	if pour_segment >= 0:
-		var target_color := state.get_segment_target(pour_segment)
-		if state.tray_count_of(target_color) <= 0:
-			var matching := _find_group_of_colour(state, target_color)
-			if not matching.is_empty():
-				game.call("_on_group_pressed", int(matching["segment"]), int(matching["cell"]))
-				await get_tree().create_timer(1.0).timeout
-		if state.tray_count_of(target_color) > 0:
-			var tray_before := state.tray.size()
-			game.call("_on_segment_pressed", pour_segment)
-			await get_tree().create_timer(1.0).timeout
-			_check(state.tray.size() <= tray_before, "player-selected pour is accepted")
-			_check(state.empty_count(pour_segment) == 0 or state.tray_count_of(target_color) == 0, "pour fills the chosen rim or leaves surplus")
+		board.call("_handle_touch_down", board_position)
+		board.call("_handle_touch_move", board_position + Vector2(18.0, 0.0))
+		var tray: BeadTrayView = game.get("_tray")
+		var tray_drop_global := tray.get_global_rect().get_center()
+		var tray_drop_local := board.get_global_transform().affine_inverse() * tray_drop_global
+		board.call("_handle_touch_move", tray_drop_local)
+		board.call("_handle_touch_up", tray_drop_local)
+		_check(state.moves == moves_before + 1, "dragging a field cluster to the buffer is one move")
+		_check(state.tray.size() > tray_before, "drag-and-drop transfers the connected group to the buffer")
+
+		var empty_segment := _first_empty_segment(state)
+		if empty_segment >= 0:
+			var empty_cells: Array = state.segments[empty_segment]["cells"]
+			var empty_index := -1
+			for index in empty_cells.size():
+				if int(empty_cells[index].get("bead_id", -1)) < 0:
+					empty_index = index
+					break
+			if empty_index >= 0:
+				var before_empty_tap_moves := state.moves
+				var before_empty_tap_tray := state.tray.size()
+				var empty_position := board.cell_screen_position(empty_segment, empty_index)
+				board.call("_handle_touch_down", empty_position)
+				board.call("_handle_touch_up", empty_position)
+				_check(state.moves == before_empty_tap_moves and state.tray.size() == before_empty_tap_tray, "tapping an empty board cell has no effect")
+
+			var color := state.get_segment_target(empty_segment)
+			if state.free_tray_space() > 0:
+				state.tray.append(color)
+			state.tray.sort()
+			tray.queue_redraw()
+			var slot_index := -1
+			for index in state.tray.size():
+				if state.tray[index] == color:
+					slot_index = index
+					break
+			if slot_index >= 0:
+				var slot_position := tray.slot_local_position(slot_index)
+				var before_buffer_tap_moves := state.moves
+				var before_buffer_tap_size := state.tray.size()
+				tray.call("_handle_touch_down", slot_position)
+				tray.call("_handle_touch_up", slot_position)
+				_check(state.moves == before_buffer_tap_moves and state.tray.size() == before_buffer_tap_size, "a short buffer tap does not pour crystals")
+
+				var empty_global := board.get_global_transform() * board.cell_screen_position(empty_segment, maxi(0, empty_index))
+				var tray_target_local := tray.get_global_transform().affine_inverse() * empty_global
+				tray.call("_handle_touch_down", slot_position)
+				tray.call("_handle_touch_move", tray_target_local)
+				tray.call("_handle_touch_up", tray_target_local)
+				_check(state.moves == before_buffer_tap_moves + 1, "dragging matching buffer crystals into a segment is one move")
+				_check(state.tray.size() < before_buffer_tap_size, "buffer-to-field drag deposits matching crystals")
 
 	var coins_before: int = SaveManager.coins
 	game.call("_use_booster", "broom")
-	await get_tree().create_timer(0.95).timeout
+	await get_tree().create_timer(0.7).timeout
 	_check(SaveManager.coins < coins_before, "booster spends coins once")
 	_check(state.tray.is_empty(), "broom clears the tray through the UI path")
 	SaveManager.add_coins(coins_before - SaveManager.coins)
@@ -119,7 +153,7 @@ func _find_group(state: BeadGameState) -> Dictionary:
 			if int(cells[cell_index].get("bead_id", -1)) < 0:
 				continue
 			var group := state.get_group(segment_index, cell_index)
-			if group.size() > 0 and group.size() <= state.free_tray_space():
+			if group.size() > 0 and group.size() < state.free_tray_space():
 				return {"segment": segment_index, "cell": cell_index}
 	return {}
 

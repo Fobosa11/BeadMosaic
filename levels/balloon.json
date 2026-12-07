@@ -4,7 +4,7 @@
   "subtitle": "A striped balloon, basket and a pocket of sky.",
   "order": 4,
   "difficulty": 4,
-  "bead_radius": 14.0,
+  "bead_radius": 20.0,
   "tray_capacity": 36,
   "tray_columns": 12,
   "seed": 45004,

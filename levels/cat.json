@@ -4,7 +4,7 @@
   "subtitle": "A warm little face with pink ears.",
   "order": 3,
   "difficulty": 3,
-  "bead_radius": 14.0,
+  "bead_radius": 20.0,
   "tray_capacity": 36,
   "tray_columns": 12,
   "seed": 34003,

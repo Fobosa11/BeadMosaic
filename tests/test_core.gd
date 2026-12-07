@@ -21,6 +21,7 @@ func _run() -> void:
 	_test_holes_and_ink()
 	_test_extraction_and_gravity()
 	_test_deposit()
+	_test_group_transfer()
 	_test_win_and_loss()
 	_test_boosters()
 	_test_tray_capacity_guard()
@@ -182,6 +183,70 @@ func _test_deposit() -> void:
 	_check(int(result.get("count", 0)) == 3, "pour stops at the available empty cells")
 	_check(state.tray_count_of(target) == before_tray - 3, "surplus crystals stay in the tray")
 	_check(state.empty_count(0) == 0, "target segment is refilled")
+
+
+func _test_group_transfer() -> void:
+	var level := LevelLoader.load_level(FIRST_LEVEL_PATH)
+	var state := BeadGameState.new()
+	state.setup(level)
+	var transfer := _configure_group_transfer(state)
+	var group: Array[int] = transfer["group"]
+	var tray_before := state.tray.size()
+	state.tray_capacity = tray_before + group.size() - 1
+	var moved := state.move_group_into_segment(0, int(transfer["source_cell"]), 1)
+	_check(bool(moved.get("ok", false)), "field group can move into a matching segment")
+	_check(int(moved.get("placed", 0)) == 1 and int(moved.get("overflow", 0)) == group.size() - 1, "segment space is filled before overflow enters the buffer")
+	_check(state.tray.size() == tray_before + group.size() - 1, "surplus field crystals enter the buffer")
+	_check(state.moves == 1, "field-to-segment drag counts as one move")
+	_check(state.total_cells == _board_bead_count(state) + state.tray.size(), "field transfer conserves every crystal")
+
+	var full_buffer_state := BeadGameState.new()
+	full_buffer_state.setup(level)
+	var full_transfer := _configure_group_transfer(full_buffer_state)
+	full_buffer_state.tray_capacity = 0
+	var source_cell: Dictionary = full_buffer_state.segments[0]["cells"][int(full_transfer["source_cell"])]
+	var original_id := int(source_cell["bead_id"])
+	var rejected := full_buffer_state.move_group_into_segment(0, int(full_transfer["source_cell"]), 1)
+	_check(not bool(rejected.get("ok", false)) and String(rejected.get("reason", "")) == "buffer_full", "group transfer rolls back when overflow cannot fit")
+	_check(int(source_cell["bead_id"]) == original_id and full_buffer_state.moves == 0, "rejected transfer leaves board and move count unchanged")
+
+
+func _configure_group_transfer(state: BeadGameState) -> Dictionary:
+	var target_color := state.get_segment_target(1)
+	var alternate_color := -1
+	for color_index in state.palette.size():
+		if color_index != target_color:
+			alternate_color = color_index
+			break
+	var source_cells: Array = state.segments[0]["cells"]
+	var source_cell := 0
+	var neighbour := -1
+	for candidate in source_cells[source_cell]["neighbours"]:
+		neighbour = int(candidate)
+		break
+	if neighbour < 0:
+		return {"source_cell": source_cell, "group": []}
+	for cell: Dictionary in source_cells:
+		cell["color"] = alternate_color
+	source_cells[source_cell]["color"] = target_color
+	source_cells[neighbour]["color"] = target_color
+	var target_cells: Array = state.segments[1]["cells"]
+	state.tray.append(int(target_cells[0]["color"]))
+	target_cells[0]["bead_id"] = -1
+	target_cells[0]["color"] = -1
+	return {
+		"source_cell": source_cell,
+		"group": state.get_group(0, source_cell),
+	}
+
+
+func _board_bead_count(state: BeadGameState) -> int:
+	var count := 0
+	for segment in state.segments:
+		for cell: Dictionary in segment["cells"]:
+			if int(cell.get("bead_id", -1)) >= 0:
+				count += 1
+	return count
 
 
 func _test_win_and_loss() -> void:

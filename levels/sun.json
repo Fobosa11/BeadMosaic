@@ -4,7 +4,7 @@
   "subtitle": "A warm smiling sun with orange rays.",
   "order": 7,
   "difficulty": 3,
-  "bead_radius": 14.0,
+  "bead_radius": 20.0,
   "tray_capacity": 36,
   "tray_columns": 12,
   "seed": 78007,

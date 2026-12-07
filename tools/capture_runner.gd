@@ -27,38 +27,57 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var scene_path := "res://scenes/main/main_menu.tscn"
-	if _shot == "game" or _shot == "midgame" or _shot == "pause" or _shot == "result":
+	if _shot == "game" or _shot == "midgame" or _shot == "pause" or _shot == "result" or _shot == "victory":
 		scene_path = "res://scenes/gameplay/gameplay.tscn"
 	var packed: PackedScene = load(scene_path) as PackedScene
 	var scene: Node = packed.instantiate()
 	add_child(scene)
 	for i in 18:
 		await get_tree().process_frame
-	if _shot == "midgame":
+	if _shot == "victory":
+		var game_state: BeadGameState = scene.get("state")
+		for segment_index in game_state.segments.size():
+			var board_target := game_state.get_segment_target(segment_index)
+			for cell: Dictionary in game_state.segments[segment_index]["cells"]:
+				cell["color"] = board_target
+				if int(cell.get("bead_id", -1)) < 0:
+					cell["bead_id"] = game_state.next_bead_id
+					game_state.next_bead_id += 1
+		game_state.tray.clear()
+		game_state._refresh()
+		var board_view: BeadBoardView = scene.get("_board")
+		board_view.sync_from_state(false)
+		board_view.play_victory_settle()
+		await get_tree().create_timer(0.32).timeout
+	elif _shot == "midgame":
 		var state: BeadGameState = scene.get("state")
-		for step in 8:
+		for step in 7:
 			var picked := _find_group(state)
 			if picked.is_empty():
 				break
 			scene.call("_on_group_pressed", int(picked["segment"]), int(picked["cell"]))
 			await get_tree().create_timer(0.72).timeout
-		var deposit := _find_deposit(state)
-		if deposit >= 0:
-			scene.call("_on_segment_pressed", deposit)
-			await get_tree().create_timer(0.72).timeout
 		await get_tree().create_timer(0.25).timeout
 	elif _shot == "pause":
 		var pause := scene.get("_pause_overlay") as PauseOverlay
 		if pause != null:
-			var game_state: BeadGameState = scene.get("state")
 			var game_level: Dictionary = scene.get("level")
-			pause.configure(String(game_level.get("title", "Pattern")), 1, game_state.moves, game_state.progress_ratio())
+			pause.configure(String(game_level.get("title", "Pattern")), _level_index + 1, 12, 0.46)
 			pause.open()
 			await get_tree().create_timer(0.4).timeout
 	elif _shot == "result":
 		var result := scene.get("_result_overlay") as ResultOverlay
 		if result != null:
-			result.configure(true, "Flutter", 24, 24, 3, 90, true)
+			var game_level: Dictionary = scene.get("level")
+			result.configure(
+				true,
+				String(game_level.get("title", "Pattern")),
+				24,
+				int(game_level.get("par_moves", 24)),
+				3,
+				90,
+				true
+			)
 			result.open()
 			await get_tree().create_timer(0.45).timeout
 	await RenderingServer.frame_post_draw

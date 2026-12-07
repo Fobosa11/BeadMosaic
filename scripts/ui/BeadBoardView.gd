@@ -24,6 +24,10 @@ var _visuals: Dictionary = {}
 var _pulse: float = 0.0
 var _last_pointer_ms: int = -1000
 var _layout_ready: bool = false
+var _segment_centers: Array[Vector2] = []
+var _segment_order: Array[int] = []
+var _victory_active: bool = false
+var _victory_time: float = 0.0
 
 
 func _ready() -> void:
@@ -38,7 +42,10 @@ func set_state(game_state: BeadGameState, animate: bool = false) -> void:
 	state = game_state
 	_layout_ready = false
 	_update_layout()
+	_rebuild_segment_data()
 	_visuals.clear()
+	_victory_active = false
+	_victory_time = 0.0
 	if state == null:
 		queue_redraw()
 		return
@@ -55,11 +62,59 @@ func set_interactive(value: bool) -> void:
 func _on_resized() -> void:
 	_layout_ready = false
 	_update_layout()
+	_rebuild_segment_data()
 	# Rebuild positions without animation after a layout change.
 	if state != null:
 		_visuals.clear()
 		sync_from_state(false)
 	queue_redraw()
+
+
+func _rebuild_segment_data() -> void:
+	_segment_centers.clear()
+	_segment_order.clear()
+	if state == null:
+		return
+	for segment_index in state.segments.size():
+		var segment: Dictionary = state.segments[segment_index]
+		var sum := Vector2.ZERO
+		var count := 0
+		for cell: Dictionary in segment["cells"]:
+			sum += cell["pos"]
+			count += 1
+		var center: Vector2
+		if count > 0:
+			center = sum / float(count)
+		else:
+			var polygon: PackedVector2Array = segment["polygon"]
+			var bounds := Rect2(polygon[0], Vector2.ZERO)
+			for point in polygon:
+				bounds = bounds.expand(point)
+			center = bounds.get_center()
+		_segment_centers.append(_level_to_local(center))
+		_segment_order.append(segment_index)
+	_segment_order.sort_custom(func(a: int, b: int) -> bool:
+		return _polygon_area(state.segments[a]["polygon"]) > _polygon_area(state.segments[b]["polygon"])
+	)
+
+
+func play_victory_settle() -> float:
+	if not motion_enabled:
+		return 0.0
+	_victory_active = true
+	_victory_time = 0.0
+	set_process(true)
+	queue_redraw()
+	return 1.15
+
+
+static func _polygon_area(polygon: PackedVector2Array) -> float:
+	var area := 0.0
+	for i in polygon.size():
+		var p1 := polygon[i]
+		var p2 := polygon[(i + 1) % polygon.size()]
+		area += p1.x * p2.y - p2.x * p1.y
+	return absf(area * 0.5)
 
 
 func _update_layout() -> void:
@@ -129,6 +184,7 @@ func sync_from_state(
 				var visual: Dictionary = _visuals[bead_id]
 				visual["color"] = color
 				visual["target_color"] = color
+				visual["segment"] = segment_index
 				if should_animate and visual["pos"].distance_to(target) > 0.25:
 					var duration := FALL_DURATION + minf(0.12, absf(target.y - visual["pos"].y) * 0.00035)
 					_start_motion(visual, target, duration, 0.0, 1.0, false, false)
@@ -145,6 +201,7 @@ func sync_from_state(
 				var fresh := {
 					"id": bead_id,
 					"color": color,
+					"segment": segment_index,
 					"pos": start,
 					"to": target,
 					"from": start,
@@ -240,7 +297,13 @@ func _process(delta: float) -> void:
 				finished.append(bead_id)
 	for bead_id in finished:
 		_visuals.erase(bead_id)
-	if any_animation or _has_deposit_highlight():
+	if _victory_active:
+		_victory_time += delta
+		if _victory_time >= 1.15:
+			_victory_active = false
+			_victory_time = 0.0
+		queue_redraw()
+	elif any_animation or _has_deposit_highlight():
 		_pulse += delta
 		queue_redraw()
 
@@ -254,6 +317,10 @@ func _has_deposit_highlight() -> bool:
 	return false
 
 
+func get_bead_diameter_px() -> float:
+	return _bead_radius_px * HexGridGenerator.BEAD_DIAMETER_FACTOR
+
+
 func _draw() -> void:
 	if not _layout_ready:
 		_update_layout()
@@ -261,13 +328,15 @@ func _draw() -> void:
 		return
 	_draw_soft_floor()
 	draw_set_transform(_offset, 0.0, Vector2(_scale, _scale))
-	for segment_index in state.segments.size():
-		_draw_segment_base(segment_index)
-	for segment_index in state.segments.size():
-		_draw_segment_cells(segment_index)
+	_draw_segment_fills()
+	_draw_segment_outlines()
+	_draw_empty_wells()
 	BeadDecor.draw_motif(self, String(state.level.get("motif", "none")), _layout_bounds, _pulse)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_draw_visuals()
+	draw_set_transform(_offset, 0.0, Vector2(_scale, _scale))
+	_draw_ink_details()
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_soft_floor() -> void:
@@ -282,41 +351,38 @@ func _draw_soft_floor() -> void:
 	draw_colored_polygon(points, Color(0.14, 0.20, 0.33, 0.09))
 
 
-func _draw_segment_base(segment_index: int) -> void:
-	var segment: Dictionary = state.segments[segment_index]
-	var polygon: PackedVector2Array = segment["polygon"]
-	var color := state.get_segment_target_color(segment_index)
-	var glowing := state.can_deposit(segment_index) and interactive
-	var closed := _closed(polygon)
-	if glowing:
-		var pulse := 0.5 + 0.5 * sin(_pulse * 3.2)
-		draw_polyline(closed, BeadPalette.alpha(color, 0.16 + pulse * 0.10), 38.0, true)
-	var shadow_polygon := PackedVector2Array()
-	for point in polygon:
-		shadow_polygon.append(point + Vector2(0.0, 14.0))
-	draw_colored_polygon(shadow_polygon, Color(0.14, 0.20, 0.33, 0.10))
-	draw_colored_polygon(polygon, BeadPalette.white_mix(color, 0.76))
-	draw_polyline(closed, BeadPalette.alpha(color, 0.92), 24.0, true)
-	draw_polyline(closed, BeadPalette.INK, 9.0, true)
-	draw_polyline(closed, BeadPalette.alpha(BeadPalette.PAPER, 0.62), 2.4, true)
+func _draw_segment_fills() -> void:
+	for segment_index in _segment_order:
+		var polygon: PackedVector2Array = state.segments[segment_index]["polygon"]
+		var color := state.get_segment_target_color(segment_index)
+		var alpha := 0.24
+		if interactive and state.can_deposit(segment_index):
+			alpha = 0.34 + 0.05 * sin(_pulse * 3.4)
+		draw_colored_polygon(polygon, Color(color.r, color.g, color.b, alpha))
 
 
-func _draw_segment_cells(segment_index: int) -> void:
-	var segment: Dictionary = state.segments[segment_index]
-	var cells: Array = segment["cells"]
-	var color := state.get_segment_target_color(segment_index)
-	var glow := state.can_deposit(segment_index) and interactive
-	var pulse := 0.5 + 0.5 * sin(_pulse * 3.6)
-	for cell: Dictionary in cells:
-		var center: Vector2 = cell["pos"]
-		var radius := float(state.level.get("bead_radius", 23.0)) * 0.80
-		if int(cell.get("bead_id", -1)) < 0:
-			draw_circle(center, radius, BeadPalette.alpha(BeadPalette.white_mix(color, 0.25), 0.72))
-			draw_arc(center, radius, 0.0, TAU, 18, BeadPalette.alpha(color, 0.62), 2.2, true)
-			if glow:
-				draw_arc(center, radius + 3.0 + pulse * 3.0, 0.0, TAU, 18, Color(1.0, 1.0, 1.0, 0.32 + pulse * 0.30), 2.0, true)
-		else:
-			draw_circle(center, radius * 0.96, BeadPalette.alpha(color, 0.18))
+func _draw_segment_outlines() -> void:
+	var width := 5.0 / maxf(_scale, 0.001)
+	for segment_index in _segment_order:
+		var polygon: PackedVector2Array = state.segments[segment_index]["polygon"]
+		var color := state.get_segment_target_color(segment_index)
+		var line_color := color.lerp(BeadPalette.INK, 0.58)
+		var closed := _closed(polygon)
+		draw_polyline(closed, line_color, width, true)
+		# Round joins without layering a second contour.
+		for point in polygon:
+			draw_circle(point, width * 0.5, line_color)
+
+
+func _draw_empty_wells() -> void:
+	var bead_radius := float(state.level.get("bead_radius", 23.0))
+	for segment_index in _segment_order:
+		var color := state.get_segment_target_color(segment_index)
+		var well_color := Color(color.r, color.g, color.b, 0.28)
+		for cell: Dictionary in state.segments[segment_index]["cells"]:
+			if int(cell.get("bead_id", -1)) >= 0:
+				continue
+			draw_circle(cell["pos"], bead_radius * 0.76, well_color)
 
 
 func _draw_visuals() -> void:
@@ -333,8 +399,30 @@ func _draw_visuals() -> void:
 		var scale_factor := float(visual.get("scale", 1.0))
 		if scale_factor <= 0.02:
 			continue
-		var diameter := _bead_radius_px * 2.30 * scale_factor
-		CrystalLibrary.draw_crystal(self, visual["color"], visual["pos"], diameter, true)
+		var draw_position: Vector2 = visual["pos"]
+		if _victory_active:
+			var segment_index := int(visual.get("segment", 0))
+			if segment_index >= 0 and segment_index < _segment_centers.size():
+				var direction: Vector2 = draw_position - _segment_centers[segment_index]
+				if direction.length() > 0.1:
+					var delay := clampf(direction.length() / maxf(_bead_radius_px * 5.0, 1.0), 0.0, 0.22)
+					var wave_t := clampf((_victory_time - delay) / 0.72, 0.0, 1.0)
+					var wave := sin(wave_t * PI)
+					draw_position += direction.normalized() * _bead_radius_px * 0.56 * wave
+					scale_factor *= 1.0 + 0.11 * wave
+		var diameter := get_bead_diameter_px() * scale_factor
+		CrystalLibrary.draw_crystal(self, visual["color"], draw_position, diameter, true)
+
+
+func _draw_ink_details() -> void:
+	var ink: Array = state.level.get("ink", [])
+	if ink.is_empty():
+		return
+	var ink_color: Color = state.level.get("ink_color", BeadPalette.INK)
+	for raw_polygon: Variant in ink:
+		var polygon: PackedVector2Array = raw_polygon
+		if polygon.size() >= 3:
+			draw_colored_polygon(polygon, ink_color)
 
 
 func _gui_input(event: InputEvent) -> void:

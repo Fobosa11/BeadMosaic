@@ -83,17 +83,25 @@ static func _load_json(text: String, path: String) -> Dictionary:
 			continue
 		var segment: Dictionary = item
 		var polygon := _polygon_from_variant(segment.get("polygon", segment.get("points", [])))
-		if polygon.size() < 3 or absf(_polygon_area(polygon)) < 10.0:
+		if polygon.size() < 3 or absf(_polygon_area(polygon)) < 1.0:
 			continue
 		var fill := String(segment.get("target_color", segment.get("fill", "")))
 		var color := _parse_color(fill, SVG_FALLBACK_COLORS[index % SVG_FALLBACK_COLORS.size()])
 		var seg_id := String(segment.get("id", "segment_%d" % index))
+		var holes: Array[PackedVector2Array] = []
+		var raw_holes: Variant = segment.get("holes", [])
+		if raw_holes is Array:
+			for hole_value: Variant in raw_holes:
+				var hole := _polygon_from_variant(hole_value)
+				if hole.size() >= 3 and absf(_polygon_area(hole)) >= 0.4:
+					holes.append(hole)
 		segments.append({
 			"id": seg_id,
 			"name": String(segment.get("name", "")),
 			"target_color": color,
 			"target_hex": color.to_html(false),
 			"polygon": polygon,
+			"holes": holes,
 		})
 		index += 1
 	if segments.is_empty():
@@ -181,7 +189,7 @@ static func _load_svg(text: String, path: String) -> Dictionary:
 					polygons.append(_ellipse_polygon(Vector2(ecx, ecy), erx, ery))
 
 		for polygon in polygons:
-			if polygon.size() < 3 or absf(_polygon_area(polygon)) < 10.0:
+			if polygon.size() < 3 or absf(_polygon_area(polygon)) < 1.0:
 				continue
 			segments.append({
 				"id": "segment_%d" % index,
@@ -221,9 +229,33 @@ static func _normalise_level(raw: Dictionary, segments: Array[Dictionary], path:
 		var polygon := PackedVector2Array()
 		for point in source_polygon:
 			polygon.append(point * scale + offset)
-		segment["polygon"] = polygon
+		var smoothed := PolygonTools.smooth_closed(polygon, 2.2, 2)
+		segment["polygon"] = smoothed if not Geometry2D.triangulate_polygon(smoothed).is_empty() else polygon
+		var source_holes: Array = segment.get("holes", [])
+		var fitted_holes: Array[PackedVector2Array] = []
+		for source_hole: PackedVector2Array in source_holes:
+			var hole := PackedVector2Array()
+			for point in source_hole:
+				hole.append(point * scale + offset)
+			var smooth_hole := PolygonTools.smooth_closed(hole, 1.6, 1)
+			if smooth_hole.size() >= 3:
+				fitted_holes.append(smooth_hole)
+		segment["holes"] = fitted_holes
 
 	var normalized_bounds := Rect2(bounds.position * scale + offset, fitted_size)
+	var fitted_ink: Array[PackedVector2Array] = []
+	var raw_ink: Variant = raw.get("ink", [])
+	if raw_ink is Array:
+		for ink_value: Variant in raw_ink:
+			var ink_polygon := _polygon_from_variant(ink_value)
+			if ink_polygon.size() < 3 or absf(_polygon_area(ink_polygon)) < 0.15:
+				continue
+			var fitted := PackedVector2Array()
+			for point in ink_polygon:
+				fitted.append(point * scale + offset)
+			var smooth_ink := PolygonTools.smooth_closed(fitted, 1.4, 1)
+			if smooth_ink.size() >= 3:
+				fitted_ink.append(smooth_ink)
 	var title := String(raw.get("title", fallback_title)).strip_edges()
 	if title.is_empty():
 		title = fallback_title
@@ -253,6 +285,8 @@ static func _normalise_level(raw: Dictionary, segments: Array[Dictionary], path:
 		"par_moves": maxi(6, int(raw.get("par_moves", 24))),
 		"segments": segments,
 		"bounds": normalized_bounds,
+		"ink": fitted_ink,
+		"ink_color": _parse_color(String(raw.get("ink_color", "#1e2029")), BeadPalette.INK),
 		"source": source,
 		"path": path,
 	}

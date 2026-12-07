@@ -47,6 +47,7 @@ func _ready() -> void:
 	_board.motion_enabled = SaveManager.motion_enabled
 	_board.set_state(state, false)
 	_tray.set_state(state)
+	_tray.set_bead_diameter_px(_board.get_bead_diameter_px())
 	_update_hud()
 	SaveManager.profile_changed.connect(_on_profile_changed)
 	_energy_timer = Timer.new()
@@ -163,10 +164,11 @@ func _build_board() -> void:
 	_board.size = Vector2(1008.0, 1032.0)
 	_board.group_pressed.connect(_on_group_pressed)
 	_board.segment_pressed.connect(_on_segment_pressed)
+	_board.resized.connect(_sync_tray_bead_size)
 	_content.add_child(_board)
 	var hint := BeadUI.panel(Color(0.10, 0.15, 0.25, 0.72), 20)
-	hint.position = Vector2(290.0, 1216.0)
-	hint.size = Vector2(500.0, 34.0)
+	hint.position = Vector2(292.0, 1216.0)
+	hint.size = Vector2(496.0, 34.0)
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_content.add_child(hint)
 	var hint_label := BeadUI.label("Tap a cluster to collect  ·  tap a matching rim to pour", 15, BeadPalette.PAPER, 600)
@@ -230,7 +232,7 @@ func _build_boosters() -> void:
 
 
 func _build_footer() -> void:
-	var footer := BeadUI.label("OFFLINE BY DESIGN  ·  NO TIMERS  ·  v1.0", 13, BeadPalette.alpha(BeadPalette.INK_FAINT, 0.68), 700)
+	var footer := BeadUI.label("OFFLINE BY DESIGN  ·  NO TIMERS  ·  v1.1", 13, BeadPalette.alpha(BeadPalette.INK_FAINT, 0.68), 700)
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	footer.position = Vector2(48.0, 1832.0)
 	footer.size = Vector2(984.0, 24.0)
@@ -351,6 +353,9 @@ func _on_segment_pressed(segment_index: int) -> void:
 	_busy = false
 	_board.set_interactive(true)
 	_update_hud()
+	var remaining := state.tray_count_of(target)
+	if remaining > 0:
+		_toast.show_message("%d placed  ·  %d extra returned to the buffer." % [int(result.get("count", 0)), remaining], 2.2, BeadPalette.PAPER)
 	_check_end()
 
 
@@ -418,9 +423,9 @@ func _use_booster(kind: String) -> void:
 	_board.set_interactive(true)
 	_update_hud()
 	_check_end()
-	if kind == "broom":
+	if not _ending and kind == "broom":
 		_toast.show_message("Broom: field and buffer reshuffled.", 1.8, BeadPalette.PAPER)
-	elif kind == "wand":
+	elif not _ending and kind == "wand":
 		var color: Color = state.palette[int(result.get("color", 0))]
 		_toast.show_message("Wand filled %d %s crystals." % [int(result.get("filled", 0)), BeadPalette.human_name(color).to_lower()], 1.9, BeadPalette.PAPER)
 
@@ -454,30 +459,37 @@ func _refresh_booster_states() -> void:
 		tile.refresh_state(SaveManager.coins >= int(BOOSTER_PRICES[kind]), _busy)
 
 
+func _sync_tray_bead_size() -> void:
+	if is_instance_valid(_tray) and is_instance_valid(_board):
+		_tray.set_bead_diameter_px(_board.get_bead_diameter_px())
+
+
 func _check_end() -> void:
 	if _ending:
 		return
 	if state.won:
 		_ending = true
+		_board.set_interactive(false)
+		_refresh_booster_states()
 		_show_win()
 	elif state.lost:
 		_ending = true
+		_board.set_interactive(false)
+		_refresh_booster_states()
 		_show_loss()
 
 
 func _show_win() -> void:
+	var settle_time := _board.play_victory_settle()
+	await get_tree().create_timer(maxf(0.2, settle_time + 0.08)).timeout
+	if not is_inside_tree():
+		return
 	var stars := state.get_stars()
 	var reward := 45 + stars * 15
 	var level_id := String(level.get("id", ""))
-	var best_before := SaveManager.get_best_moves(level_id)
 	SaveManager.complete_level(level_index, level_id, state.moves, stars, reward)
-	var best_after := SaveManager.get_best_moves(level_id)
-	_result_overlay.configure(true, String(level.get("title", "Pattern")), state.moves, best_after, stars, reward, level_index + 1 < levels.size())
-	await get_tree().create_timer(0.25).timeout
-	if not is_inside_tree():
-		return
-	if best_before > 0:
-		_result_overlay.configure(true, String(level.get("title", "Pattern")), state.moves, mini(best_before, best_after), stars, reward, level_index + 1 < levels.size())
+	var best := SaveManager.get_best_moves(level_id)
+	_result_overlay.configure(true, String(level.get("title", "Pattern")), state.moves, best, stars, reward, level_index + 1 < levels.size())
 	_result_overlay.open()
 
 

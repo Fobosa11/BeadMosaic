@@ -6,7 +6,8 @@ extends RefCounted
 ## and the 6-neighbour graph is restricted to the segment that owns the cell.
 
 const CIRCLE_PACK := 0.94
-const EDGE_MARGIN_FACTOR := 0.82
+const EDGE_MARGIN_FACTOR := 0.90
+const BEAD_DIAMETER_FACTOR := 1.78
 
 
 static func build(segments: Array[Dictionary], bead_radius: float) -> Dictionary:
@@ -18,7 +19,8 @@ static func build(segments: Array[Dictionary], bead_radius: float) -> Dictionary
 
 	for segment in segments:
 		var polygon: PackedVector2Array = segment["polygon"]
-		var cells := _cells_in_polygon(polygon, col_step, row_step, margin)
+		var holes: Array = segment.get("holes", [])
+		var cells := _cells_in_polygon(polygon, holes, col_step, row_step, margin)
 		var key_to_index: Dictionary = {}
 		for i in cells.size():
 			key_to_index[Vector2i(int(cells[i]["col"]), int(cells[i]["row"]))] = i
@@ -50,6 +52,7 @@ static func build(segments: Array[Dictionary], bead_radius: float) -> Dictionary
 		var built := segment.duplicate(false)
 		built["cells"] = cells
 		built["cell_count"] = cells.size()
+		built["decorative"] = cells.is_empty()
 		built_segments.append(built)
 		total_cells += cells.size()
 
@@ -61,7 +64,7 @@ static func build(segments: Array[Dictionary], bead_radius: float) -> Dictionary
 	}
 
 
-static func _cells_in_polygon(polygon: PackedVector2Array, col_step: float, row_step: float, margin: float) -> Array[Dictionary]:
+static func _cells_in_polygon(polygon: PackedVector2Array, holes: Array, col_step: float, row_step: float, margin: float) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if polygon.size() < 3:
 		return result
@@ -78,6 +81,13 @@ static func _cells_in_polygon(polygon: PackedVector2Array, col_step: float, row_
 			if not Geometry2D.is_point_in_polygon(center, polygon):
 				continue
 			if _distance_to_polygon(center, polygon) < margin:
+				continue
+			var in_hole := false
+			for hole: PackedVector2Array in holes:
+				if Geometry2D.is_point_in_polygon(center, hole) or _distance_to_polygon(center, hole) < margin:
+					in_hole = true
+					break
+			if in_hole:
 				continue
 			result.append({
 				"pos": center,

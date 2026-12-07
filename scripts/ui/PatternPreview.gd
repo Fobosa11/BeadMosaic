@@ -53,24 +53,44 @@ func _draw() -> void:
 	var offset := (size - bounds.size * scale) * 0.5 - bounds.position * scale
 	draw_set_transform(offset, 0.0, Vector2(scale, scale))
 
-	for segment_index in generated_segments.size():
+	var segment_order: Array[int] = []
+	for i in generated_segments.size():
+		segment_order.append(i)
+	segment_order.sort_custom(func(a: int, b: int) -> bool:
+		return _polygon_area(generated_segments[a]["polygon"]) > _polygon_area(generated_segments[b]["polygon"])
+	)
+
+	for segment_index in segment_order:
 		var segment: Dictionary = generated_segments[segment_index]
 		var polygon: PackedVector2Array = segment["polygon"]
 		var target: Color = segment["target_color"]
-		var shadow_polygon := PackedVector2Array()
-		for point in polygon:
-			shadow_polygon.append(point + Vector2(0.0, 11.0))
-		draw_colored_polygon(shadow_polygon, Color(0.16, 0.22, 0.36, 0.10))
-		draw_colored_polygon(polygon, BeadPalette.white_mix(target, 0.55))
-		draw_polyline(_closed(polygon), BeadPalette.alpha(target, 0.85), 22.0, true)
-		draw_polyline(_closed(polygon), BeadPalette.INK, 9.0, true)
+		draw_colored_polygon(polygon, Color(target.r, target.g, target.b, 0.25))
 
+	for segment_index in segment_order:
+		var segment: Dictionary = generated_segments[segment_index]
+		var polygon: PackedVector2Array = segment["polygon"]
+		var target: Color = segment["target_color"]
+		var line_color := target.lerp(BeadPalette.INK, 0.58)
+		var line_width := 4.0 / maxf(scale, 0.001)
+		draw_polyline(_closed(polygon), line_color, line_width, true)
+		for point in polygon:
+			draw_circle(point, line_width * 0.5, line_color)
+
+	for segment_index in segment_order:
+		var segment: Dictionary = generated_segments[segment_index]
+		var target: Color = segment["target_color"]
 		for cell: Dictionary in segment["cells"]:
-			var radius := preview_radius * 0.84
 			var center: Vector2 = cell["pos"]
-			CrystalLibrary.draw_crystal(self, target, center, radius * 2.18, false)
+			CrystalLibrary.draw_crystal(self, target, center, preview_radius * 1.78, false)
 
 	BeadDecor.draw_motif(self, String(level.get("motif", "none")), bounds, _phase)
+	var ink: Array = level.get("ink", [])
+	if not ink.is_empty():
+		var ink_color: Color = level.get("ink_color", BeadPalette.INK)
+		for raw_polygon: Variant in ink:
+			var polygon: PackedVector2Array = raw_polygon
+			if polygon.size() >= 3:
+				draw_colored_polygon(polygon, ink_color)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if locked:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.17, 0.23, 0.36, 0.16))
@@ -81,5 +101,14 @@ func _closed(polygon: PackedVector2Array) -> PackedVector2Array:
 	if not result.is_empty():
 		result.append(result[0])
 	return result
+
+
+static func _polygon_area(polygon: PackedVector2Array) -> float:
+	var area := 0.0
+	for i in polygon.size():
+		var p1 := polygon[i]
+		var p2 := polygon[(i + 1) % polygon.size()]
+		area += p1.x * p2.y - p2.x * p1.y
+	return absf(area * 0.5)
 
 

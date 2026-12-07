@@ -3,6 +3,9 @@ extends SceneTree
 ## Headless rules tests. Run:
 ##   godot --headless --path . --script res://tests/test_core.gd
 
+const FIRST_LEVEL_PATH := "res://levels/butterfly.json"
+const HOLEY_LEVEL_PATH := "res://levels/mushroom.json"
+
 var failures: int = 0
 var checks: int = 0
 
@@ -15,6 +18,7 @@ func _run() -> void:
 	print("BeadMosaic core tests")
 	_test_loaders()
 	_test_geometry_and_counts()
+	_test_holes_and_ink()
 	_test_extraction_and_gravity()
 	_test_deposit()
 	_test_win_and_loss()
@@ -36,16 +40,14 @@ func _check(condition: bool, message: String) -> void:
 
 func _test_loaders() -> void:
 	var levels := LevelLoader.list_levels("res://levels")
-	_check(levels.size() == 3, "three bundled patterns are discoverable")
-	if levels.size() != 3:
+	_check(levels.size() == 10, "ten supplied bead-art patterns are discoverable")
+	if levels.size() != 10:
 		return
-	_check(String(levels[0].get("title", "")) == "Flutter", "JSON level order and title")
-	var gem := LevelLoader.load_level("res://levels/gem.svg")
-	_check(not gem.has("error"), "SVG gem loads")
-	_check(String(gem.get("title", "")) == "Prism", "SVG metadata title is parsed")
-	_check((gem.get("segments", []) as Array).size() == 4, "SVG gem contains four filled facets")
+	_check(String(levels[0].get("title", "")) == "Butterfly", "first pattern follows the reference order")
+	_check(String(levels[9].get("title", "")) == "Mushroom", "last pattern follows the reference order")
 	for level in levels:
 		_check(float(level.get("bead_radius", 0.0)) >= 10.0, "bead radius present for %s" % String(level.get("id", "?")))
+		_check(not (level.get("segments", []) as Array).is_empty(), "segments present for %s" % String(level.get("id", "?")))
 
 
 func _test_geometry_and_counts() -> void:
@@ -81,10 +83,52 @@ func _test_geometry_and_counts() -> void:
 			if int(board_counts.get(color, 0)) != int(expected_counts[color]):
 				expected_counts_ok = false
 		_check(expected_counts_ok, "every colour has exactly the required bead count")
+		var radius := float(level.get("bead_radius", 23.0))
+		var safe_margin := radius * HexGridGenerator.EDGE_MARGIN_FACTOR - 0.01
+		var inset_ok := true
+		var unique_positions := true
+		var occupied_positions := {}
+		for segment in state.segments:
+			var polygon: PackedVector2Array = segment["polygon"]
+			var holes: Array = segment.get("holes", [])
+			for cell: Dictionary in segment["cells"]:
+				var cell_position: Vector2 = cell["pos"]
+				var key := Vector2i(roundi(cell_position.x * 10.0), roundi(cell_position.y * 10.0))
+				if occupied_positions.has(key):
+					unique_positions = false
+				occupied_positions[key] = true
+				if _distance_to_polygon(cell_position, polygon) < safe_margin:
+					inset_ok = false
+				for hole: PackedVector2Array in holes:
+					if _distance_to_polygon(cell_position, hole) < safe_margin:
+						inset_ok = false
+		_check(unique_positions, "different segments never share a lattice position")
+		_check(inset_ok, "every cell centre is inset by at least 0.85R")
+
+
+func _test_holes_and_ink() -> void:
+	var level := LevelLoader.load_level(HOLEY_LEVEL_PATH)
+	_check(not level.has("error"), "hole/ink level loads")
+	var ink_level := LevelLoader.load_level("res://levels/cat.json")
+	_check(not (ink_level.get("ink", []) as Array).is_empty(), "dark line details are extracted")
+	var state := BeadGameState.new()
+	state.setup(level)
+	var holes_seen := 0
+	var valid := true
+	for segment_index in state.segments.size():
+		var segment: Dictionary = state.segments[segment_index]
+		var holes: Array = segment.get("holes", [])
+		holes_seen += holes.size()
+		for cell: Dictionary in segment["cells"]:
+			for hole: PackedVector2Array in holes:
+				if Geometry2D.is_point_in_polygon(cell["pos"], hole):
+					valid = false
+	_check(holes_seen > 0, "parent regions keep child holes")
+	_check(valid, "no beads are generated inside holes")
 
 
 func _test_extraction_and_gravity() -> void:
-	var level := LevelLoader.load_level("res://levels/level_01.json")
+	var level := LevelLoader.load_level(FIRST_LEVEL_PATH)
 	var state := BeadGameState.new()
 	state.setup(level)
 	var picked := _find_group_within_capacity(state)
@@ -101,26 +145,42 @@ func _test_extraction_and_gravity() -> void:
 	_check(state.moves == 1, "extraction increments move counter")
 	_check(_segments_are_top_empty(state), "gravity leaves all gaps above surviving crystals")
 	_check(int(result.get("removed", []).size()) == count, "removed bead records match group size")
+	var seen_ids := {}
+	var occupied := 0
+	var unique_cells := true
+	for segment in state.segments:
+		for cell: Dictionary in segment["cells"]:
+			var bead_id := int(cell.get("bead_id", -1))
+			if bead_id < 0:
+				continue
+			occupied += 1
+			if seen_ids.has(bead_id):
+				unique_cells = false
+			seen_ids[bead_id] = true
+	_check(unique_cells, "no two crystals share a lattice cell")
+	_check(occupied == state.total_cells - state.tray.size(), "board and tray conserve every crystal")
 
 
 func _test_deposit() -> void:
-	var level := LevelLoader.load_level("res://levels/level_01.json")
+	var level := LevelLoader.load_level(FIRST_LEVEL_PATH)
 	var state := BeadGameState.new()
 	state.setup(level)
 	var target := state.get_segment_target(0)
 	var cells: Array = state.segments[0]["cells"]
-	# Open three genuine gaps, then seed the tray with that segment's colour.
+	# Open three genuine gaps, then offer five matching crystals. The surplus
+	# must remain in the tray.
 	for i in 3:
 		cells[i]["color"] = -1
 		cells[i]["bead_id"] = -1
 	GravitySolver.collapse_segment(state.segments[0])
-	for i in 3:
+	for i in 5:
 		state.tray.append(target)
 	state.tray.sort()
 	var before_tray := state.tray_count_of(target)
 	var result := state.deposit_into_segment(0)
-	_check(bool(result.get("ok", false)), "pour matching crystals into a rim")
-	_check(state.tray_count_of(target) == before_tray - 3, "poured crystals leave the tray")
+	_check(bool(result.get("ok", false)), "player can choose a matching rim to pour into")
+	_check(int(result.get("count", 0)) == 3, "pour stops at the available empty cells")
+	_check(state.tray_count_of(target) == before_tray - 3, "surplus crystals stay in the tray")
 	_check(state.empty_count(0) == 0, "target segment is refilled")
 
 
@@ -147,7 +207,7 @@ func _test_win_and_loss() -> void:
 	_check(solved.progress_ratio() == 1.0, "sorted board reads 100 percent")
 
 	var state := BeadGameState.new()
-	state.setup(LevelLoader.load_level("res://levels/level_01.json"))
+	state.setup(LevelLoader.load_level(FIRST_LEVEL_PATH))
 	for i in state.tray_capacity:
 		state.tray.append(state.get_segment_target(0))
 	state._refresh()
@@ -156,7 +216,7 @@ func _test_win_and_loss() -> void:
 
 
 func _test_boosters() -> void:
-	var level := LevelLoader.load_level("res://levels/level_01.json")
+	var level := LevelLoader.load_level(FIRST_LEVEL_PATH)
 	var state := BeadGameState.new()
 	state.setup(level)
 	var picked := _find_group_within_capacity(state)
@@ -191,7 +251,7 @@ func _test_boosters() -> void:
 
 func _test_tray_capacity_guard() -> void:
 	var state := BeadGameState.new()
-	state.setup(LevelLoader.load_level("res://levels/level_01.json"))
+	state.setup(LevelLoader.load_level(FIRST_LEVEL_PATH))
 	state.tray_capacity = 0
 	var picked := _find_group_within_capacity(state, true)
 	if picked.is_empty():
@@ -302,3 +362,11 @@ func vacuum_state_has_negative_counts(state: BeadGameState) -> bool:
 			if int(cell.get("color", -1)) < -1:
 				return true
 	return false
+
+
+func _distance_to_polygon(point: Vector2, polygon: PackedVector2Array) -> float:
+	var best := INF
+	for i in polygon.size():
+		var closest := Geometry2D.get_closest_point_to_segment(point, polygon[i], polygon[(i + 1) % polygon.size()])
+		best = minf(best, point.distance_to(closest))
+	return best

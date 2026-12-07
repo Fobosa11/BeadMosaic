@@ -36,6 +36,11 @@ func _ready() -> void:
 	if levels.is_empty():
 		_build_empty_state()
 		return
+	# The delivered demo opens all ten supplied patterns at once so the whole
+	# collection can be evaluated. Stars and best-move records still progress.
+	if SaveManager.unlocked_count < levels.size():
+		SaveManager.unlocked_count = levels.size()
+		SaveManager.save_profile()
 	selected_index = clampi(SaveManager.selected_level, 0, levels.size() - 1)
 	if not SaveManager.is_level_unlocked(selected_index):
 		selected_index = clampi(SaveManager.unlocked_count - 1, 0, levels.size() - 1)
@@ -77,7 +82,7 @@ func _build_ui() -> void:
 	_build_header()
 	_build_hero()
 	_build_gallery()
-	_build_tips()
+	_build_quick_help()
 	_build_footer()
 
 	_toast = ToastBanner.new()
@@ -233,8 +238,8 @@ func _build_hero() -> void:
 
 func _build_gallery() -> void:
 	var section := HBoxContainer.new()
-	section.position = Vector2(48.0, 1104.0)
-	section.size = Vector2(984.0, 44.0)
+	section.position = Vector2(48.0, 1092.0)
+	section.size = Vector2(984.0, 40.0)
 	_content.add_child(section)
 	var section_title := BeadUI.display_label("All patterns", 30, BeadPalette.INK, 600)
 	section.add_child(section_title)
@@ -245,21 +250,23 @@ func _build_gallery() -> void:
 	var count := BeadUI.label("%d LEVELS" % levels.size(), 15, BeadPalette.INK_FAINT, 700)
 	section.add_child(count)
 
-	var gallery := HBoxContainer.new()
-	gallery.position = Vector2(48.0, 1152.0)
-	gallery.size = Vector2(984.0, 372.0)
-	gallery.add_theme_constant_override("separation", 24)
+	var gallery := GridContainer.new()
+	gallery.columns = 5
+	gallery.position = Vector2(48.0, 1136.0)
+	gallery.size = Vector2(984.0, 536.0)
+	gallery.add_theme_constant_override("h_separation", 16)
+	gallery.add_theme_constant_override("v_separation", 16)
 	_content.add_child(gallery)
 	for index in levels.size():
 		var card := LevelCard.new()
-		card.custom_minimum_size = Vector2(312.0, 372.0)
+		card.custom_minimum_size = Vector2(184.0, 260.0)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		gallery.add_child(card)
 		var level_id := String(levels[index].get("id", ""))
 		card.configure(
 			levels[index],
 			index,
-			SaveManager.is_level_unlocked(index),
+			true,
 			SaveManager.get_best_stars(level_id),
 			index == selected_index
 		)
@@ -267,46 +274,39 @@ func _build_gallery() -> void:
 		_cards.append(card)
 
 
-func _build_tips() -> void:
-	var panel := BeadUI.panel(Color(1.0, 1.0, 1.0, 0.60), 28)
-	panel.position = Vector2(48.0, 1552.0)
-	panel.size = Vector2(984.0, 156.0)
+func _build_quick_help() -> void:
+	var panel := BeadUI.panel(Color(1.0, 1.0, 1.0, 0.62), 24)
+	panel.position = Vector2(48.0, 1704.0)
+	panel.size = Vector2(984.0, 64.0)
 	_content.add_child(panel)
-	var margin := MarginContainer.new()
-	BeadUI.set_margins(margin, 28, 20, 28, 20)
-	panel.add_child(margin)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
-	margin.add_child(row)
-	_tip_step(row, "1", "Pick a cluster", "Tap any touching colour group.", BeadPalette.CORAL)
-	_tip_step(row, "2", "Fill the pattern", "Tap a rimmed shape to pour back.", BeadPalette.SKY)
-	_tip_step(row, "3", "Empty the buffer", "A clear tray and full art wins.", BeadPalette.MINT)
-
-
-func _tip_step(parent: HBoxContainer, number: String, title: String, text: String, accent: Color) -> void:
-	var box := HBoxContainer.new()
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_theme_constant_override("separation", 10)
-	parent.add_child(box)
-	var badge := BeadUI.panel(BeadPalette.alpha(accent, 0.18), 22)
-	badge.custom_minimum_size = Vector2(44.0, 44.0)
-	badge.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	box.add_child(badge)
-	var number_label := BeadUI.display_label(number, 20, accent, 700)
-	number_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	badge.add_child(number_label)
-	var labels := VBoxContainer.new()
-	labels.add_theme_constant_override("separation", -1)
-	box.add_child(labels)
-	var title_label := BeadUI.display_label(title, 20, BeadPalette.INK, 600)
-	labels.add_child(title_label)
-	var detail := BeadUI.label(text, 15, BeadPalette.INK_FAINT, 500)
-	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	labels.add_child(detail)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	panel.add_child(row)
+	var steps := [
+		["1", "Pick a cluster", BeadPalette.CORAL],
+		["2", "Choose a matching rim", BeadPalette.SKY],
+		["3", "Empty the buffer", BeadPalette.MINT],
+	]
+	for i in steps.size():
+		if i > 0:
+			var dot := BeadUI.label("·", 18, BeadPalette.INK_FAINT, 700)
+			row.add_child(dot)
+		var entry: Array = steps[i]
+		var badge := BeadUI.panel(BeadPalette.alpha(entry[2], 0.18), 18)
+		badge.custom_minimum_size = Vector2(34.0, 34.0)
+		badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(badge)
+		var number := BeadUI.display_label(String(entry[0]), 15, entry[2], 700)
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		badge.add_child(number)
+		var text := BeadUI.label(String(entry[1]), 16, BeadPalette.INK_SOFT, 600)
+		text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(text)
 
 
 func _build_footer() -> void:
-	var footer := BeadUI.label("BEADMOSAIC  ·  OFFLINE BY DESIGN  ·  v1.0", 14, BeadPalette.alpha(BeadPalette.INK_FAINT, 0.80), 700)
+	var footer := BeadUI.label("BEADMOSAIC  ·  OFFLINE BY DESIGN  ·  v1.1", 14, BeadPalette.alpha(BeadPalette.INK_FAINT, 0.80), 700)
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	footer.position = Vector2(48.0, 1818.0)
 	footer.size = Vector2(984.0, 28.0)
@@ -326,10 +326,13 @@ func _refresh_hero() -> void:
 	_hero_subtitle.text = String(level.get("subtitle", "A little mosaic waiting to be sorted."))
 	_hero_preview.set_level(level, SaveManager.motion_enabled)
 	var segment_count := (level["segments"] as Array).size()
-	_hero_meta.text = "%d colours   ·   %d buffer slots   ·   %s" % [
+	var unique_colours := {}
+	for segment in level["segments"]:
+		unique_colours[String(segment.get("target_hex", ""))] = true
+	_hero_meta.text = "%d shapes   ·   %d colours   ·   %d buffer slots" % [
 		segment_count,
+		unique_colours.size(),
 		int(level.get("tray_capacity", 36)),
-		"difficulty %d/4" % int(level.get("difficulty", 1)),
 	]
 	var level_id := String(level.get("id", ""))
 	var best_moves := SaveManager.get_best_moves(level_id)

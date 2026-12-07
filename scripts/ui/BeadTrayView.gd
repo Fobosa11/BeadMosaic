@@ -5,6 +5,7 @@ extends Control
 ## one inset well per slot and one faceted crystal per collected bead.
 
 var state: BeadGameState
+var bead_diameter_px: float = 30.0
 
 
 func _ready() -> void:
@@ -14,6 +15,11 @@ func _ready() -> void:
 
 func set_state(game_state: BeadGameState) -> void:
 	state = game_state
+	queue_redraw()
+
+
+func set_bead_diameter_px(value: float) -> void:
+	bead_diameter_px = maxf(12.0, value)
 	queue_redraw()
 
 
@@ -42,7 +48,8 @@ func _draw() -> void:
 		if index < state.tray.size():
 			var color_index := int(state.tray[index])
 			if color_index >= 0 and color_index < state.palette.size():
-				CrystalLibrary.draw_crystal(self, state.palette[color_index], center, diameter * 1.20, false)
+				var crystal_size := minf(bead_diameter_px, diameter * 1.08)
+				CrystalLibrary.draw_crystal(self, state.palette[color_index], center, crystal_size, false)
 
 
 func slot_local_position(index: int) -> Vector2:

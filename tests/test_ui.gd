@@ -30,9 +30,9 @@ func _run() -> void:
 	add_child(menu)
 	for i in 6:
 		await get_tree().process_frame
-	_check(int(menu.get("levels").size()) == 3 if menu.get("levels") != null else false, "menu discovers all levels")
+	_check(int(menu.get("levels").size()) == 10 if menu.get("levels") != null else false, "menu discovers all ten levels")
 	var cards: Array = menu.get("_cards")
-	_check(cards.size() == 3, "menu builds three level cards")
+	_check(cards.size() == 10, "menu builds ten level cards")
 	_check(menu.get("_hero_preview") != null, "menu builds the hero crystal preview")
 	menu.queue_free()
 	await get_tree().process_frame
@@ -50,31 +50,31 @@ func _run() -> void:
 
 	var picked := _find_group(state)
 	if not picked.is_empty():
-		var before_tray := state.tray.size()
+		var moves_before := state.moves
 		var board: BeadBoardView = game.get("_board")
 		var touch := InputEventScreenTouch.new()
 		touch.pressed = true
 		touch.position = board.cell_screen_position(int(picked["segment"]), int(picked["cell"]))
 		board.call("_gui_input", touch)
-		await get_tree().create_timer(0.9).timeout
-		_check(state.tray.size() > before_tray, "screen-touch cluster reaches the tray")
+		await get_tree().create_timer(1.0).timeout
+		_check(state.moves == moves_before + 1, "screen-touch cluster is collected as one move")
 
-	# Keep collecting until at least one tray colour can be poured home, then
-	# exercise the segment-tap path too.
-	for step in 5:
-		if _find_deposit(state) >= 0:
-			break
-		var extra := _find_group(state)
-		if extra.is_empty():
-			break
-		game.call("_on_group_pressed", int(extra["segment"]), int(extra["cell"]))
-		await get_tree().create_timer(0.75).timeout
-	var deposit_segment := _find_deposit(state)
-	if deposit_segment >= 0:
-		var before_deposit := state.tray.size()
-		game.call("_on_segment_pressed", deposit_segment)
-		await get_tree().create_timer(0.9).timeout
-		_check(state.tray.size() < before_deposit, "UI pour moves crystals back to a rim")
+	# Make sure there is an empty segment and matching crystals in the tray, then
+	# explicitly tap that segment. This is the player choice required by the rules.
+	var pour_segment := _first_empty_segment(state)
+	if pour_segment >= 0:
+		var target_color := state.get_segment_target(pour_segment)
+		if state.tray_count_of(target_color) <= 0:
+			var matching := _find_group_of_colour(state, target_color)
+			if not matching.is_empty():
+				game.call("_on_group_pressed", int(matching["segment"]), int(matching["cell"]))
+				await get_tree().create_timer(1.0).timeout
+		if state.tray_count_of(target_color) > 0:
+			var tray_before := state.tray.size()
+			game.call("_on_segment_pressed", pour_segment)
+			await get_tree().create_timer(1.0).timeout
+			_check(state.tray.size() <= tray_before, "player-selected pour is accepted")
+			_check(state.empty_count(pour_segment) == 0 or state.tray_count_of(target_color) == 0, "pour fills the chosen rim or leaves surplus")
 
 	var coins_before: int = SaveManager.coins
 	game.call("_use_booster", "broom")
@@ -87,6 +87,26 @@ func _run() -> void:
 	await get_tree().process_frame
 	var pause: Node = game.get("_pause_overlay")
 	_check(pause != null and pause.visible, "pause overlay opens")
+	pause.call("close")
+	await get_tree().process_frame
+
+	# Force a solved board to exercise the victory settle animation and the
+	# result overlay that follows it.
+	for segment_index in state.segments.size():
+		var target := state.get_segment_target(segment_index)
+		for cell: Dictionary in state.segments[segment_index]["cells"]:
+			cell["color"] = target
+			if int(cell.get("bead_id", -1)) < 0:
+				cell["bead_id"] = state.next_bead_id
+				state.next_bead_id += 1
+	state.tray.clear()
+	state._refresh()
+	var board_view: BeadBoardView = game.get("_board")
+	board_view.sync_from_state(false)
+	game.call("_check_end")
+	await get_tree().create_timer(2.2).timeout
+	var result: Node = game.get("_result_overlay")
+	_check(result != null and result.visible, "victory settle leads into the result overlay")
 
 	game.queue_free()
 	await get_tree().process_frame
@@ -104,8 +124,21 @@ func _find_group(state: BeadGameState) -> Dictionary:
 	return {}
 
 
-func _find_deposit(state: BeadGameState) -> int:
+func _first_empty_segment(state: BeadGameState) -> int:
 	for segment_index in state.segments.size():
-		if state.can_deposit(segment_index):
+		if state.empty_count(segment_index) > 0:
 			return segment_index
 	return -1
+
+
+func _find_group_of_colour(state: BeadGameState, color_index: int) -> Dictionary:
+	for segment_index in state.segments.size():
+		var cells: Array = state.segments[segment_index]["cells"]
+		for cell_index in cells.size():
+			var cell: Dictionary = cells[cell_index]
+			if int(cell.get("color", -1)) != color_index:
+				continue
+			var group := state.get_group(segment_index, cell_index)
+			if group.size() > 0 and group.size() <= state.free_tray_space():
+				return {"segment": segment_index, "cell": cell_index}
+	return {}

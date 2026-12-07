@@ -5,9 +5,9 @@ extends RefCounted
 ## Every lattice point becomes one bead cell. Cells never cross a segment border,
 ## and the 6-neighbour graph is restricted to the segment that owns the cell.
 
-const CIRCLE_PACK := 0.94
-const EDGE_MARGIN_FACTOR := 0.90
-const BEAD_DIAMETER_FACTOR := 1.78
+const CIRCLE_PACK := 1.0
+const EDGE_MARGIN_FACTOR := 0.85
+const BEAD_DIAMETER_FACTOR := 2.2
 
 
 static func build(segments: Array[Dictionary], bead_radius: float) -> Dictionary:

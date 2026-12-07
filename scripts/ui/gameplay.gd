@@ -160,62 +160,60 @@ func _make_stat_pill(icon: String, icon_color: Color, text: String, width: float
 
 func _build_board() -> void:
 	_board = BeadBoardView.new()
-	_board.position = Vector2(36.0, 148.0)
-	_board.size = Vector2(1008.0, 1032.0)
-	_board.group_pressed.connect(_on_group_pressed)
-	_board.segment_pressed.connect(_on_segment_pressed)
+	_board.position = Vector2(24.0, 136.0)
+	_board.size = Vector2(1032.0, 1044.0)
+	_board.group_drag_started.connect(_on_group_drag_started)
+	_board.group_drag_moved.connect(_on_group_drag_moved)
+	_board.group_drag_ended.connect(_on_group_drag_ended)
+	_board.segment_tapped.connect(_on_segment_tapped)
 	_board.resized.connect(_sync_tray_bead_size)
 	_content.add_child(_board)
-	var hint := BeadUI.panel(Color(0.10, 0.15, 0.25, 0.72), 20)
-	hint.position = Vector2(292.0, 1216.0)
-	hint.size = Vector2(496.0, 34.0)
-	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_content.add_child(hint)
-	var hint_label := BeadUI.label("Tap a cluster to collect  ·  tap a matching rim to pour", 15, BeadPalette.PAPER, 600)
-	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_child(hint_label)
 
 
 func _build_tray() -> void:
 	var tray_panel := BeadUI.panel(Color(1.0, 1.0, 1.0, 0.94), 30, Color(1.0, 1.0, 1.0, 0.85), 2, 16)
-	tray_panel.position = Vector2(48.0, 1262.0)
-	tray_panel.size = Vector2(984.0, 306.0)
+	tray_panel.name = "TrayPanel"
+	tray_panel.position = Vector2(24.0, 1200.0)
+	tray_panel.size = Vector2(1032.0, 320.0)
 	_content.add_child(tray_panel)
 	var margin := MarginContainer.new()
-	BeadUI.set_margins(margin, 26, 14, 26, 16)
+	BeadUI.set_margins(margin, 30, 16, 30, 18)
 	tray_panel.add_child(margin)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 2)
+	column.add_theme_constant_override("separation", 4)
 	margin.add_child(column)
 	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 14)
+	header.add_theme_constant_override("separation", 16)
 	column.add_child(header)
-	var caption := BeadUI.label("BUFFER", 16, BeadPalette.INK_FAINT, 700, true)
+	var caption := BeadUI.label("BUFFER", 18, BeadPalette.INK_FAINT, 700, true)
 	header.add_child(caption)
 	var expand := Control.new()
 	expand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	expand.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(expand)
-	_stats_label = BeadUI.label("MOVES 00  ·  SORTED 25%", 13, BeadPalette.alpha(BeadPalette.INK_FAINT, 0.90), 700)
+	_stats_label = BeadUI.label("MOVES 00  ·  SORTED 25%", 15, BeadPalette.alpha(BeadPalette.INK_FAINT, 0.90), 700)
 	_stats_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(_stats_label)
 	var buffer_gap := Control.new()
-	buffer_gap.custom_minimum_size = Vector2(20.0, 0.0)
+	buffer_gap.custom_minimum_size = Vector2(24.0, 0.0)
 	buffer_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(buffer_gap)
-	_buffer_label = BeadUI.display_label("0 / 36", 19, BeadPalette.INK, 600)
+	_buffer_label = BeadUI.display_label("0 / 36", 21, BeadPalette.INK, 600)
 	header.add_child(_buffer_label)
 	_tray = BeadTrayView.new()
 	_tray.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_tray.custom_minimum_size = Vector2(0.0, 248.0)
+	_tray.custom_minimum_size = Vector2(0.0, 260.0)
+	_tray.tray_drag_started.connect(_on_tray_drag_started)
+	_tray.tray_drag_moved.connect(_on_tray_drag_moved)
+	_tray.tray_drag_ended.connect(_on_tray_drag_ended)
 	column.add_child(_tray)
 
 
 func _build_boosters() -> void:
 	var row := HBoxContainer.new()
-	row.position = Vector2(72.0, 1590.0)
-	row.size = Vector2(936.0, 204.0)
-	row.add_theme_constant_override("separation", 30)
+	row.position = Vector2(32.0, 1544.0)
+	row.size = Vector2(1016.0, 220.0)
+	row.add_theme_constant_override("separation", 16)
 	_content.add_child(row)
 	var config := [
 		["broom", "Broom", 60, BeadPalette.CORAL],
@@ -224,7 +222,8 @@ func _build_boosters() -> void:
 	]
 	for entry in config:
 		var tile := BoosterTile.new()
-		tile.custom_minimum_size = Vector2(292.0, 198.0)
+		tile.custom_minimum_size = Vector2(320.0, 210.0)
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tile.configure(String(entry[0]), String(entry[1]), int(entry[2]), entry[3])
 		tile.pressed.connect(_use_booster.bind(String(entry[0])))
 		row.add_child(tile)
@@ -278,49 +277,94 @@ func _on_profile_changed() -> void:
 	_update_hud()
 
 
-func _on_group_pressed(segment_index: int, cell_index: int) -> void:
+func _on_group_drag_started(segment_index: int, cell_index: int, group_cells: Array[int]) -> void:
 	if _busy or _ending or state == null:
 		return
 	_busy = true
 	_board.set_interactive(false)
 	_refresh_booster_states()
-	var result := state.extract_group(segment_index, cell_index)
-	if not bool(result.get("ok", false)):
+
+
+func _on_group_drag_moved(global_position: Vector2) -> void:
+	# Visual feedback handled by board view
+	pass
+
+
+func _on_group_drag_ended(global_position: Vector2, target_segment: int) -> void:
+	if _ending or state == null:
 		_busy = false
 		_board.set_interactive(true)
 		_refresh_booster_states()
-		var reason := String(result.get("reason", ""))
-		if reason == "buffer_full":
-			_toast.show_message("Need %d free buffer slots for that cluster." % int(result.get("group_size", 0)), 2.2, BeadPalette.AMBER)
+		_update_hud()
+		return
+	
+	var source_segment := int(_board._drag_segment)
+	var color := int(_board._drag_group["color"])
+	
+	if target_segment >= 0 and target_segment != source_segment:
+		var target_color := state.get_segment_target(target_segment)
+		if target_color == color and state.can_deposit(target_segment):
+			var bead_ids := _board._drag_group["bead_ids"]
+			var empty_count := state.empty_count(target_segment)
+			var tray_free := state.free_tray_space()
+			var to_place := min(empty_count, bead_ids.size())
+			var overflow := bead_ids.size() - to_place
+			
+			var source_global := global_position
+			var source_local := _board.get_global_transform().affine_inverse() * source_global
+			
+			var result := state.deposit_into_segment(target_segment)
+			if bool(result.get("ok", false)):
+				SaveManager.haptic(12)
+				var spawn_positions := {}
+				var i := 0
+				for entry: Dictionary in result.get("added", []):
+					if i < to_place:
+						var id := int(entry["bead_id"])
+						spawn_positions[id] = source_local
+						i += 1
+				_board.sync_from_state(true, spawn_positions, {})
+				
+				if overflow > 0 and tray_free >= overflow:
+					var tray_center := _tray_center_local()
+					for j in range(to_place, bead_ids.size()):
+						var id := bead_ids[j]
+						if _board._visuals.has(id):
+							_board._visuals[id]["remove_when_done"] = true
+							_board._start_motion(_board._visuals[id], tray_center, FLIGHT_DURATION * 0.86, -80.0 * _board._scale, 0.18, false, true)
+				elif overflow > 0:
+					_board._return_group_to_origin()
+					_toast.show_message("No space in buffer for extra crystals.", 2.2, BeadPalette.AMBER)
+					_busy = false
+					_board.set_interactive(true)
+					_refresh_booster_states()
+					_update_hud()
+					return
+			else:
+				_board._return_group_to_origin()
+				_busy = false
+				_board.set_interactive(true)
+				_refresh_booster_states()
+				_update_hud()
+				return
 		else:
-			_toast.show_message("That cluster cannot move.", 1.8, BeadPalette.AMBER)
-		SaveManager.haptic(8)
-		return
-	SaveManager.haptic(10)
-	var tray_center := _tray_center_local()
-	var exit_positions := {}
-	var count := int(result["count"])
-	for i in count:
-		var offset := Vector2((float(i % 3) - 1.0) * 15.0, (float(i / 3) - 1.0) * 10.0)
-		exit_positions[int(result["removed"][i]["bead_id"])] = tray_center + offset
-	_board.sync_from_state(true, {}, exit_positions)
-	await get_tree().create_timer(0.55).timeout
-	if not is_inside_tree():
-		return
-	_tray.queue_redraw()
+			_board._return_group_to_origin()
+	else:
+		_board._return_group_to_origin()
+	
 	_busy = false
 	_board.set_interactive(true)
+	_refresh_booster_states()
 	_update_hud()
 	_check_end()
 
 
-func _on_segment_pressed(segment_index: int) -> void:
+func _on_segment_tapped(segment_index: int) -> void:
 	if _busy or _ending or state == null:
 		return
-	var target := state.get_segment_target(segment_index)
 	if not state.can_deposit(segment_index):
 		var target_color := state.get_segment_target_color(segment_index)
-		var count := state.tray_count_of(target)
+		var count := state.tray_count_of(target_color)
 		if count <= 0:
 			_toast.show_message("Collect some %s crystals first." % BeadPalette.human_name(target_color).to_lower(), 1.8, BeadPalette.PAPER)
 		elif state.empty_count(segment_index) <= 0:
@@ -332,7 +376,7 @@ func _on_segment_pressed(segment_index: int) -> void:
 	_busy = true
 	_board.set_interactive(false)
 	_refresh_booster_states()
-	var source_global := _tray.color_center_global(target)
+	var source_global := _tray.color_center_global(state.get_segment_target(segment_index))
 	var result := state.deposit_into_segment(segment_index)
 	if not bool(result.get("ok", false)):
 		_busy = false
@@ -340,11 +384,11 @@ func _on_segment_pressed(segment_index: int) -> void:
 		_refresh_booster_states()
 		return
 	SaveManager.haptic(12)
-	var source_local := _board_local_from_global(source_global)
+	var source_local := _board.get_global_transform().affine_inverse() * source_global
 	var spawn_positions := {}
 	for entry: Dictionary in result.get("added", []):
 		var id := int(entry["bead_id"])
-		spawn_positions[id] = source_local + Vector2(float(spawn_positions.size() % 4) * 8.0 - 12.0, float(spawn_positions.size() / 4) * 8.0)
+		spawn_positions[id] = source_local
 	_board.sync_from_state(true, spawn_positions, {})
 	_tray.queue_redraw()
 	await get_tree().create_timer(0.55).timeout
@@ -353,9 +397,66 @@ func _on_segment_pressed(segment_index: int) -> void:
 	_busy = false
 	_board.set_interactive(true)
 	_update_hud()
-	var remaining := state.tray_count_of(target)
+	var remaining := state.tray_count_of(state.get_segment_target(segment_index))
 	if remaining > 0:
 		_toast.show_message("%d placed  ·  %d extra returned to the buffer." % [int(result.get("count", 0)), remaining], 2.2, BeadPalette.PAPER)
+	_check_end()
+
+
+func _on_tray_drag_started(color_index: int, count: int, slot_indices: Array[int]) -> void:
+	if _busy or _ending or state == null:
+		return
+	_busy = true
+	_board.set_interactive(false)
+	_refresh_booster_states()
+
+
+func _on_tray_drag_moved(global_position: Vector2) -> void:
+	pass
+
+
+func _on_tray_drag_ended(global_position: Vector2, target_segment: int) -> void:
+	if _ending or state == null:
+		_busy = false
+		_board.set_interactive(true)
+		_refresh_booster_states()
+		_update_hud()
+		return
+	
+	var color := _tray._drag_color
+	
+	if target_segment >= 0:
+		var target_color := state.get_segment_target(target_segment)
+		if target_color == color and state.can_deposit(target_segment):
+			var source_global := global_position
+			var source_local := _board.get_global_transform().affine_inverse() * source_global
+			
+			var result := state.deposit_into_segment(target_segment)
+			if bool(result.get("ok", false)):
+				SaveManager.haptic(12)
+				var spawn_positions := {}
+				for entry: Dictionary in result.get("added", []):
+					var id := int(entry["bead_id"])
+					spawn_positions[id] = source_local
+				_board.sync_from_state(true, spawn_positions, {})
+				_tray.queue_redraw()
+				await get_tree().create_timer(0.55).timeout
+				if not is_inside_tree():
+					return
+				var remaining := state.tray_count_of(color)
+				if remaining > 0:
+					_toast.show_message("%d placed  ·  %d extra remain in buffer." % [int(result.get("count", 0)), remaining], 2.2, BeadPalette.PAPER)
+			else:
+				_toast.show_message("Cannot deposit there.", 1.8, BeadPalette.AMBER)
+		else:
+			_toast.show_message("Color does not match target segment.", 1.8, BeadPalette.AMBER)
+	else:
+		_toast.show_message("Drop on a matching segment to pour.", 1.8, BeadPalette.PAPER)
+	
+	_busy = false
+	_board.set_interactive(true)
+	_refresh_booster_states()
+	_update_hud()
 	_check_end()
 
 
@@ -446,11 +547,7 @@ func _tray_center_local() -> Vector2:
 	if not is_instance_valid(_tray):
 		return Vector2(504.0, 760.0)
 	var global_center := _tray.get_global_rect().get_center()
-	return _board_local_from_global(global_center)
-
-
-func _board_local_from_global(global_point: Vector2) -> Vector2:
-	return _board.get_global_transform().affine_inverse() * global_point
+	return _board.get_global_transform().affine_inverse() * global_center
 
 
 func _refresh_booster_states() -> void:

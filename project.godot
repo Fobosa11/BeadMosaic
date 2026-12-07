@@ -30,7 +30,7 @@ window/size/window_width_override=540
 window/size/window_height_override=960
 window/size/resizable=true
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
+window/stretch/aspect="keep_width"
 window/handheld/orientation=1
 window/energy_saving/keep_screen_on=true
 

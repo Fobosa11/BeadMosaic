@@ -83,7 +83,11 @@ static func _load_json(text: String, path: String) -> Dictionary:
 			continue
 		var segment: Dictionary = item
 		var polygon := _polygon_from_variant(segment.get("polygon", segment.get("points", [])))
-		if polygon.size() < 3 or absf(_polygon_area(polygon)) < 1.0:
+		# Sub-pixel "dot" contours are authored artwork (seeds, highlights, tiny
+		# accents). They never receive cells, but they must survive loading so
+		# their colour stays part of the level palette instead of silently
+		# vanishing during normalisation.
+		if polygon.size() < 3 or absf(_polygon_area(polygon)) < 0.01:
 			continue
 		var fill := String(segment.get("target_color", segment.get("fill", "")))
 		var color := _parse_color(fill, SVG_FALLBACK_COLORS[index % SVG_FALLBACK_COLORS.size()])
@@ -189,7 +193,7 @@ static func _load_svg(text: String, path: String) -> Dictionary:
 					polygons.append(_ellipse_polygon(Vector2(ecx, ecy), erx, ery))
 
 		for polygon in polygons:
-			if polygon.size() < 3 or absf(_polygon_area(polygon)) < 1.0:
+			if polygon.size() < 3 or absf(_polygon_area(polygon)) < 0.01:
 				continue
 			segments.append({
 				"id": "segment_%d" % index,

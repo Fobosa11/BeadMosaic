@@ -62,6 +62,7 @@ func _ready() -> void:
 
 func _build_error_screen(message: String) -> void:
 	var backdrop := BeadBackdrop.new()
+	backdrop.z_index = -2
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
 	var panel := BeadUI.panel(Color(1.0, 1.0, 1.0, 0.92), 32, Color(1.0, 1.0, 1.0, 0.8), 2, 16)
@@ -77,6 +78,10 @@ func _build_error_screen(message: String) -> void:
 func _build_ui() -> void:
 	var backdrop := BeadBackdrop.new()
 	backdrop.variant = "game"
+	# The board draws its settled crystals on a CrystalFieldRenderer child that
+	# sits one layer behind the board itself. Park the backdrop below that layer,
+	# otherwise this opaque gradient would paint over every crystal.
+	backdrop.z_index = -2
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
 	var aspect := AspectRatioContainer.new()

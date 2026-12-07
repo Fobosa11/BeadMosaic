@@ -31,6 +31,9 @@ func _ready() -> void:
 	elif _shot == "result" or _shot == "victory":
 		_shot = "win"
 	_level_index = clampi(_level_index, 0, 9)
+	# Screenshots should look like a fresh install: no stars or best-move records
+	# left over from earlier capture runs.
+	SaveManager.reset_progress()
 	SaveManager.selected_level = _level_index
 	SaveManager.unlocked_count = 10
 	get_window().size = Vector2i(1080, 1920)

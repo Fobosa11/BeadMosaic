@@ -12,15 +12,18 @@
 | Движок | **Godot 4.7.2**, строго типизированный GDScript |
 | Ориентация | портрет, дизайн-пространство **1080 × 1920** |
 | Платформы | Android (проверенная сборка), iOS (проект и настройки готовы) |
-| Готовый APK | [Скачать v1.2.0](https://github.com/Fobosa11/BeadMosaic/releases/download/v1.2.0/BeadMosaic-1.2.0-debug.apk) — 29 783 463 B · SHA-256 `0C414FD5F725762131A9892A38FF4E3B736FDF4D30C0CB0562F7885E4618BD7C` |
+| Готовый APK | [Скачать v1.3.0](https://github.com/Fobosa11/BeadMosaic/releases/download/v1.3.0/BeadMosaic-1.3.0-debug.apk) — 29 783 644 B · SHA-256 `C3398A07D9731A3A6ACE12E7F62C5658CF8CD75A1BFCBCE891E97FE876690400` |
 | Уровни | 10 встроенных паттернов из предоставленного контурного листа: Butterfly, Watermelon, Cat, Balloon, Rocket, Strawberry, Sun, Cupcake, Fish, Mushroom |
 | Сеть | не используется; в Android-манифесте `android.permission.INTERNET` отсутствует |
 | Монетизация | отсутствует; монеты и энергия — только локальная игровая валюта |
-| Тесты | 137 проверок ядра + 18 UI-проверок, все проходят |
+| Тесты | 180 проверок ядра + 18 UI-проверок, все проходят |
 
 ## Что уже реализовано
 
 - Плотная **гексагональная сетка** шариков-кристаллов внутри замкнутых полигонов.
+- **Плотные уровни**: 350–650 кристаллов на картинку (`bead_radius` ≈ 10–16), внутренний отступ сетки 0.55R, кешированные границы сегментов и граф соседей.
+- **Отдельный слой поля**: неподвижные кристаллы рисует `CrystalFieldRenderer`, поэтому 400+ спрайтов не перерисовываются каждый кадр; слой стоит над фоном, так что поле не «пустеет».
+- **Цвета авторских контуров сохраняются**: субпиксельные точки-акценты (зёрнышки, блики) больше не отбрасываются при загрузке, поэтому палитра уровня совпадает с исходником.
 - **Гравитация по сотам**: после забора группы кристаллы осыпаются вниз, пустоты остаются сверху сегмента.
 - **Одно непрерывное перетаскивание** вместо двух нажатий: прижмите группу, ведите палец, отпустите над целью. Пока группа в воздухе, она подсвечивается и следует за пальцем.
 - **Flood fill по 6 соседям**: перетаскиваемая группа — все касающиеся кристаллы одного цвета.
@@ -197,7 +200,7 @@ $env:GODOT_BIN = "C:\path\to\godot_console.exe"
 & $env:GODOT_BIN --headless --path . res://tests/test_ui.tscn
 ```
 
-Покрыто 137 проверок ядра и 18 UI-проверок: загрузка JSON/SVG (включая path + кривые), нормализация и сглаживание полигонов, генерация сетки с отступом 0.55R, проверка отсутствия двух кристаллов в одной ячейке и кешированных границ сегментов, отверстия и ink-слой, плотность уровней и расширенные палитры, извлечение группы, осыпание, ручная заливка с возвратом лишних кристаллов, победа/поражение, все бустеры, защита от переполнения лотка, drag-путь через `InputEventScreenTouch` (поле → лоток и лоток → поле), финальная анимация и оверлеи.
+Покрыто 180 проверок ядра и 18 UI-проверок: загрузка JSON/SVG (включая path + кривые), нормализация и сглаживание полигонов, генерация сетки с отступом 0.55R, проверка отсутствия двух кристаллов в одной ячейке и кешированных границ сегментов, отверстия и ink-слой, плотность уровней и расширенные палитры, извлечение группы, осыпание, ручная заливка с возвратом лишних кристаллов, победа/поражение, все бустеры, защита от переполнения лотка, drag-путь через `InputEventScreenTouch` (поле → лоток и лоток → поле), финальная анимация и оверлеи.
 
 ## Android APK
 
@@ -217,7 +220,7 @@ $env:ANDROID_HOME = "C:\Users\user\AppData\Local\Android\Sdk"
 .\tools\build_android.cmd
 ```
 
-Скрипт делает `--import`, `--export-debug "Android"`, проверяет APK и обходит проблему Windows, когда `apksigner` не может создать временный файл. Результат: `dist/BeadMosaic-1.2.0-debug.apk`.
+Скрипт делает `--import`, `--export-debug "Android"`, проверяет APK и обходит проблему Windows, когда `apksigner` не может создать временный файл. Результат: `dist/BeadMosaic-1.3.0-debug.apk`.
 
 Ручной вариант:
 
@@ -225,14 +228,14 @@ $env:ANDROID_HOME = "C:\Users\user\AppData\Local\Android\Sdk"
 $env:TEMP = "$PWD\build\javatmp"
 $env:TMP = $env:TEMP
 & $env:GODOT_BIN --headless --path . --import
-& $env:GODOT_BIN --headless --path . --export-debug "Android" "$PWD\dist\BeadMosaic-1.2.0-debug.apk"
-& "$env:ANDROID_HOME\build-tools\34.0.0\apksigner.bat" verify --verbose "$PWD\dist\BeadMosaic-1.2.0-debug.apk"
+& $env:GODOT_BIN --headless --path . --export-debug "Android" "$PWD\dist\BeadMosaic-1.3.0-debug.apk"
+& "$env:ANDROID_HOME\build-tools\34.0.0\apksigner.bat" verify --verbose "$PWD\dist\BeadMosaic-1.3.0-debug.apk"
 ```
 
 Установка:
 
 ```powershell
-adb install -r dist/BeadMosaic-1.2.0-debug.apk
+adb install -r dist/BeadMosaic-1.3.0-debug.apk
 ```
 
 Для release-сборки создайте собственный keystore, пропишите его в `export_presets.cfg` (или в редакторе) и используйте `--export-release "Android"`.
@@ -249,7 +252,7 @@ git branch -M main
 git push -u origin main
 ```
 
-Публичный репозиторий: **https://github.com/Fobosa11/BeadMosaic**. APK приложен к GitHub Release `v1.2.0`; `.gitignore` исключает `.godot/`, `build/`, `dist/` и keystore.
+Публичный репозиторий: **https://github.com/Fobosa11/BeadMosaic**. APK приложен к GitHub Release `v1.3.0`; `.gitignore` исключает `.godot/`, `build/`, `dist/` и keystore.
 
 ## Технические решения
 

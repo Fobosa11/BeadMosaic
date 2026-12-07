@@ -13,6 +13,11 @@ const FLIGHT_DURATION := 0.46
 const DRAG_THRESHOLD := 10.0
 const DRAG_SCALE := 1.15
 const DRAG_Z_OFFSET := 100
+const ZOOM_MIN := 1.0
+const ZOOM_MAX := 3.0
+const ZOOM_STEP := 1.12
+const DOUBLE_TAP_MS := 280
+const VIEW_MARGIN_FACTOR := 0.18
 
 var state: BeadGameState
 var interactive: bool = true
@@ -44,6 +49,19 @@ var _drag_segment: int = -1
 var _drag_activated: bool = false
 var _drop_preview_segment: int = -1
 var _drop_preview_color: int = -1
+
+# View transform: pinch zoom and two-finger pan on top of the fitted layout.
+var _zoom: float = 1.0
+var _pan: Vector2 = Vector2.ZERO
+var _base_scale: float = 1.0
+var _base_offset: Vector2 = Vector2.ZERO
+var _touches: Dictionary = {}
+var _pinching: bool = false
+var _pinch_spread: float = 0.0
+var _pinch_zoom: float = 1.0
+var _pinch_mid: Vector2 = Vector2.ZERO
+var _suppress_touch: bool = false
+var _last_empty_tap_ms: int = -1000
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -182,14 +200,93 @@ func _update_layout() -> void:
 	var level: Dictionary = state.level
 	var bounds: Rect2 = level.get("bounds", Rect2(Vector2(40.0, 40.0), Vector2(820.0, 820.0)))
 	var content_size := Vector2(940.0, 980.0)
-	var scale_value := minf(size.x / content_size.x, size.y / content_size.y)
-	scale_value = maxf(0.2, scale_value)
-	_scale = scale_value
-	_offset = (size - bounds.size * _scale) * 0.5 - bounds.position * _scale
-	_offset.y -= 12.0 * _scale
-	_bead_radius_px = float(level.get("bead_radius", 23.0)) * _scale
+	_base_scale = maxf(0.2, minf(size.x / content_size.x, size.y / content_size.y))
+	_base_offset = (size - bounds.size * _base_scale) * 0.5 - bounds.position * _base_scale
+	_base_offset.y -= 12.0 * _base_scale
 	_layout_bounds = bounds
 	_layout_ready = true
+	_apply_view_transform()
+
+
+## Recomputes the level -> local transform from the fitted layout plus the
+## current zoom and pan. Everything else (picking, drawing, hit testing) reads
+## _scale/_offset, so one call keeps them consistent.
+func _apply_view_transform() -> void:
+	if not _layout_ready or state == null:
+		return
+	_clamp_pan()
+	_scale = _base_scale * _zoom
+	var center := size * 0.5
+	_offset = center + (_base_offset - center) * _zoom + _pan
+	_bead_radius_px = float(state.level.get("bead_radius", 23.0)) * _scale
+	if not _dragging and not _visuals.is_empty():
+		# Active flights belong to the previous transform; settled crystals are
+		# redrawn by the field renderer at the new scale.
+		_visuals.clear()
+	_update_clip()
+	_refresh_field_renderer()
+	queue_redraw()
+
+
+## Zoomed artwork must not spill over the HUD and the buffer, but a dragged
+## cluster and a flight to the tray have to be visible outside the board rect.
+func _update_clip() -> void:
+	clip_contents = _zoom > ZOOM_MIN + 0.001 and not _dragging and _visuals.is_empty()
+
+
+func _clamp_pan() -> void:
+	if not _layout_ready:
+		_pan = Vector2.ZERO
+		return
+	var zoomed_scale := _base_scale * _zoom
+	var center := size * 0.5
+	var base := center + (_base_offset - center) * _zoom
+	var art_position := _layout_bounds.position * zoomed_scale + base
+	var art_size := _layout_bounds.size * zoomed_scale
+	var margin := minf(size.x, size.y) * VIEW_MARGIN_FACTOR
+	var min_dx := margin - (art_position.x + art_size.x)
+	var max_dx := (size.x - margin) - art_position.x
+	var min_dy := margin - (art_position.y + art_size.y)
+	var max_dy := (size.y - margin) - art_position.y
+	if min_dx > max_dx:
+		var mid_x := (min_dx + max_dx) * 0.5
+		min_dx = mid_x
+		max_dx = mid_x
+	if min_dy > max_dy:
+		var mid_y := (min_dy + max_dy) * 0.5
+		min_dy = mid_y
+		max_dy = mid_y
+	_pan.x = clampf(_pan.x, min_dx, max_dx)
+	_pan.y = clampf(_pan.y, min_dy, max_dy)
+
+
+## Zooms so the level point under focus_local stays under the finger.
+func _zoom_about(target_zoom: float, focus_local: Vector2) -> void:
+	if state == null or not _layout_ready:
+		return
+	var clamped := clampf(target_zoom, ZOOM_MIN, ZOOM_MAX)
+	if absf(clamped - _zoom) < 0.0005:
+		return
+	var level_point := local_to_level(focus_local)
+	_zoom = clamped
+	_apply_view_transform()
+	var moved := _level_to_local(level_point)
+	_pan += focus_local - moved
+	_apply_view_transform()
+
+
+func reset_view() -> void:
+	_zoom = ZOOM_MIN
+	_pan = Vector2.ZERO
+	_apply_view_transform()
+
+
+func view_zoom() -> float:
+	return _zoom
+
+
+func view_pan() -> Vector2:
+	return _pan
 
 
 func _level_to_local(point: Vector2) -> Vector2:
@@ -298,7 +395,7 @@ func sync_from_state(
 	_refresh_deposit_cache()
 	_refresh_field_renderer()
 	queue_redraw()
-	set_process(_victory_active or _has_animations())
+	set_process(_victory_active or not _visuals.is_empty())
 
 
 func _new_visual(bead_id: int, color: Color, segment_index: int, position: Vector2) -> Dictionary:
@@ -324,9 +421,22 @@ func _new_visual(bead_id: int, color: Color, segment_index: int, position: Vecto
 func _refresh_field_renderer() -> void:
 	if not is_instance_valid(_field_renderer):
 		return
+	# Drop visuals that are neither being dragged nor flying: they are plain
+	# settled crystals now, and the cached layer owns them.
+	if not _victory_active:
+		var stale: Array[int] = []
+		for bead_id: int in _visuals:
+			var visual: Dictionary = _visuals[bead_id]
+			if bool(visual.get("dragging", false)) or bool(visual.get("animating", false)):
+				continue
+			stale.append(bead_id)
+		for bead_id in stale:
+			_visuals.erase(bead_id)
 	var excluded: Dictionary = {}
 	for bead_id: int in _visuals:
-		excluded[bead_id] = true
+		var visual: Dictionary = _visuals[bead_id]
+		if _victory_active or bool(visual.get("dragging", false)) or bool(visual.get("animating", false)):
+			excluded[bead_id] = true
 	_field_renderer.configure(state, _scale, _offset, get_bead_diameter_px(), excluded)
 
 
@@ -407,6 +517,20 @@ func _process(delta: float) -> void:
 		_visuals.erase(bead_id)
 	if not finished.is_empty():
 		_refresh_field_renderer()
+	# Settled visuals carry no extra information: the cached layer draws those
+	# crystals. Sweeping them here guarantees a cancelled gesture can never
+	# leave a cluster stranded and invisible.
+	if not _victory_active:
+		var stale: Array[int] = []
+		for bead_id: int in _visuals:
+			var settled: Dictionary = _visuals[bead_id]
+			if bool(settled.get("dragging", false)) or bool(settled.get("animating", false)):
+				continue
+			stale.append(bead_id)
+		if not stale.is_empty():
+			for bead_id in stale:
+				_visuals.erase(bead_id)
+			_refresh_field_renderer()
 	if _victory_active:
 		_victory_time += delta
 		if _victory_time >= 1.15:
@@ -522,35 +646,98 @@ func _draw_ink_details() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if not interactive:
-		return
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
-		var was_dragging := _dragging
 		if touch.pressed:
-			_handle_touch_down(touch.position)
-		elif was_dragging:
-			_handle_touch_up(touch.position)
-		if touch.pressed or was_dragging:
-			accept_event()
+			_touches[touch.index] = touch.position
+			if _touches.size() >= 2:
+				_begin_pinch()
+			elif interactive and not _pinching and not _suppress_touch:
+				_handle_touch_down(touch.position)
+		else:
+			_touches.erase(touch.index)
+			if _pinching:
+				if _touches.size() < 2:
+					_pinching = false
+			elif _dragging and not _suppress_touch:
+				_handle_touch_up(touch.position)
+			if _touches.is_empty():
+				_suppress_touch = false
+		accept_event()
 	elif event is InputEventScreenDrag:
-		if _dragging:
-			_handle_touch_move(event.position)
-			accept_event()
+		var drag := event as InputEventScreenDrag
+		if _touches.has(drag.index):
+			_touches[drag.index] = drag.position
+		if _pinching:
+			_update_pinch()
+		elif _dragging and not _suppress_touch:
+			_handle_touch_move(drag.position)
+		accept_event()
+	elif event is InputEventMagnifyGesture:
+		var magnify := event as InputEventMagnifyGesture
+		_zoom_about(_zoom * magnify.factor, magnify.position)
+		accept_event()
+	elif event is InputEventPanGesture:
+		if _zoom > ZOOM_MIN + 0.001:
+			_pan -= (event as InputEventPanGesture).delta * 24.0
+			_apply_view_transform()
+		accept_event()
 	elif event is InputEventMouseButton:
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index == MOUSE_BUTTON_LEFT:
 			var was_dragging := _dragging
-			if mouse.pressed:
+			if mouse.pressed and interactive and not _pinching and not _suppress_touch:
 				_handle_touch_down(mouse.position)
-			elif was_dragging:
+			elif was_dragging and not _suppress_touch:
 				_handle_touch_up(mouse.position)
 			if mouse.pressed or was_dragging:
 				accept_event()
+		elif mouse.pressed and (mouse.button_index == MOUSE_BUTTON_WHEEL_UP or mouse.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+			var factor := ZOOM_STEP if mouse.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / ZOOM_STEP
+			_zoom_about(_zoom * factor, mouse.position)
+			accept_event()
 	elif event is InputEventMouseMotion:
-		if _dragging:
+		if _dragging and not _suppress_touch:
 			_handle_touch_move(event.position)
 			accept_event()
+
+
+func _touch_points() -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	for index: int in _touches:
+		points.append(_touches[index])
+	return points
+
+
+func _begin_pinch() -> void:
+	var points := _touch_points()
+	if points.size() < 2:
+		return
+	# A second finger always converts the gesture into camera work: whatever
+	# cluster was being lifted flies home instead of being dropped.
+	if _dragging:
+		group_drag_ended.emit(get_global_transform() * _drag_current_pos, -1)
+		_end_drag(-1, _drag_current_pos)
+	_pinching = true
+	_suppress_touch = true
+	_pinch_spread = maxf(1.0, points[0].distance_to(points[1]))
+	_pinch_zoom = _zoom
+	_pinch_mid = (points[0] + points[1]) * 0.5
+
+
+func _update_pinch() -> void:
+	var points := _touch_points()
+	if points.size() < 2 or _pinch_spread <= 1.0:
+		return
+	var spread := points[0].distance_to(points[1])
+	var mid := (points[0] + points[1]) * 0.5
+	var ratio := spread / _pinch_spread
+	if absf(ratio - 1.0) > 0.002:
+		_zoom_about(_pinch_zoom * ratio, mid)
+	if mid.distance_to(_pinch_mid) > 0.5 and _zoom > ZOOM_MIN + 0.001:
+		_pan += mid - _pinch_mid
+		_pinch_mid = mid
+		_apply_view_transform()
 
 
 func _handle_touch_down(local_position: Vector2) -> void:
@@ -561,6 +748,14 @@ func _handle_touch_down(local_position: Vector2) -> void:
 		var segment_index := int(hit["segment"])
 		var cell_index := int(hit["cell"])
 		_start_drag(segment_index, cell_index, local_position)
+		return
+	# Double tap on empty space snaps the view back to the fitted scale.
+	var now := Time.get_ticks_msec()
+	if now - _last_empty_tap_ms <= DOUBLE_TAP_MS:
+		_last_empty_tap_ms = -1000
+		reset_view()
+		return
+	_last_empty_tap_ms = now
 
 
 func _handle_touch_move(local_position: Vector2) -> void:
@@ -625,6 +820,7 @@ func _start_drag(segment_index: int, cell_index: int, start_pos: Vector2) -> voi
 	_drag_segment = segment_index
 	_drag_start_pos = start_pos
 	_drag_current_pos = start_pos
+	_update_clip()
 	
 	_drag_group = {
 		"segment": segment_index,
@@ -656,16 +852,28 @@ func _end_drag(target_segment: int, release_pos: Vector2) -> void:
 		return
 	var was_activated := _drag_activated
 	for bead_id: int in _drag_group["bead_ids"]:
+		if not _visuals.has(bead_id):
+			continue
+		var visual: Dictionary = _visuals[bead_id]
 		if not was_activated:
 			_visuals.erase(bead_id)
-		elif _visuals.has(bead_id):
-			_visuals[bead_id]["dragging"] = false
+			continue
+		visual["dragging"] = false
+		if bool(visual.get("animating", false)):
+			# Let the return/flight animation finish, then hand the crystal back
+			# to the field renderer. Leaving it here forever would hide it,
+			# because the renderer skips every bead that still has a visual.
+			visual["remove_when_done"] = true
+		else:
+			_visuals.erase(bead_id)
 	_dragging = false
 	_drag_activated = false
 	_drag_group.clear()
 	_drag_segment = -1
+	_update_clip()
 	if was_activated:
 		_refresh_field_renderer()
+		set_process(true)
 	queue_redraw()
 
 

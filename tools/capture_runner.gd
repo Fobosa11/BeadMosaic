@@ -12,7 +12,7 @@ extends Node
 ## It is excluded from the Android export.
 
 const SHOT_DIR := "res://docs/screenshots"
-const GAMEPLAY_SHOTS := ["gameplay", "game", "midgame", "drag", "pause", "win", "result", "victory"]
+const GAMEPLAY_SHOTS := ["gameplay", "game", "midgame", "drag", "zoom", "pause", "win", "result", "victory"]
 
 var _shot: String = "menu"
 var _level_index: int = 4
@@ -59,6 +59,11 @@ func _ready() -> void:
 			await get_tree().create_timer(0.30).timeout
 			_pose_drag()
 			await get_tree().create_timer(0.30).timeout
+		"zoom":
+			var zoom_board: BeadBoardView = _scene.get("_board")
+			if zoom_board != null:
+				zoom_board.call("_zoom_about", 2.1, zoom_board.size * 0.5)
+				await get_tree().create_timer(0.35).timeout
 		"pause":
 			_apply_moves(5)
 			await get_tree().create_timer(0.30).timeout

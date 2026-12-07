@@ -110,6 +110,63 @@ func _run() -> void:
 				_check(state.moves == before_buffer_tap_moves + 1, "dragging matching buffer crystals into a segment is one move")
 				_check(state.tray.size() < before_buffer_tap_size, "buffer-to-field drag deposits matching crystals")
 
+	# A tap with a little finger jitter starts a drag that is cancelled on
+	# release. The crystals used to stay in the drag layer forever, and the
+	# cached field renderer skips those ids, so they looked like they had
+	# vanished until another tap cleared the leftovers.
+	var board_view: BeadBoardView = game.get("_board")
+	var jitter_pick := _find_group(state)
+	if not jitter_pick.is_empty():
+		var jitter_position: Vector2 = board_view.cell_screen_position(int(jitter_pick["segment"]), int(jitter_pick["cell"]))
+		var before_jitter_moves := state.moves
+		board_view.call("_handle_touch_down", jitter_position)
+		board_view.call("_handle_touch_move", jitter_position + Vector2(16.0, 0.0))
+		board_view.call("_handle_touch_up", jitter_position + Vector2(16.0, 0.0))
+		await get_tree().create_timer(1.0).timeout
+		var leftover_visuals: Dictionary = board_view.get("_visuals")
+		var field: CrystalFieldRenderer = board_view.get("_field_renderer")
+		var excluded: Dictionary = field.get("excluded_bead_ids") if field != null else {}
+		_check(state.moves == before_jitter_moves, "a jittery tap does not spend a move")
+		_check(leftover_visuals.is_empty(), "a jittery tap hands the cluster back to the field layer")
+		_check(excluded.is_empty(), "the field layer stops hiding crystals after a cancelled drag")
+
+	# Pinch zoom: two fingers spreading apart zoom in, the level point under the
+	# pinch stays under the fingers, and the zoom is clamped to the allowed range.
+	var zoom_center: Vector2 = board_view.size * 0.5
+	var finger_a := InputEventScreenTouch.new()
+	finger_a.index = 0
+	finger_a.pressed = true
+	finger_a.position = zoom_center + Vector2(-90.0, 0.0)
+	board_view.call("_gui_input", finger_a)
+	var finger_b := InputEventScreenTouch.new()
+	finger_b.index = 1
+	finger_b.pressed = true
+	finger_b.position = zoom_center + Vector2(90.0, 0.0)
+	board_view.call("_gui_input", finger_b)
+	var drag_a := InputEventScreenDrag.new()
+	drag_a.index = 0
+	drag_a.position = zoom_center + Vector2(-180.0, 0.0)
+	board_view.call("_gui_input", drag_a)
+	var drag_b := InputEventScreenDrag.new()
+	drag_b.index = 1
+	drag_b.position = zoom_center + Vector2(180.0, 0.0)
+	board_view.call("_gui_input", drag_b)
+	_check(float(board_view.call("view_zoom")) > 1.5, "spreading two fingers zooms the board in")
+	var release_a := InputEventScreenTouch.new()
+	release_a.index = 0
+	release_a.pressed = false
+	release_a.position = drag_a.position
+	board_view.call("_gui_input", release_a)
+	var release_b := InputEventScreenTouch.new()
+	release_b.index = 1
+	release_b.pressed = false
+	release_b.position = drag_b.position
+	board_view.call("_gui_input", release_b)
+	board_view.call("_zoom_about", 99.0, zoom_center)
+	_check(is_equal_approx(float(board_view.call("view_zoom")), BeadBoardView.ZOOM_MAX), "zoom stops at the maximum factor")
+	board_view.call("reset_view")
+	_check(is_equal_approx(float(board_view.call("view_zoom")), BeadBoardView.ZOOM_MIN), "double tap or reset returns to the fitted view")
+
 	var coins_before: int = SaveManager.coins
 	game.call("_use_booster", "broom")
 	await get_tree().create_timer(0.7).timeout
@@ -135,8 +192,8 @@ func _run() -> void:
 				state.next_bead_id += 1
 	state.tray.clear()
 	state._refresh()
-	var board_view: BeadBoardView = game.get("_board")
-	board_view.sync_from_state(false)
+	var solved_board: BeadBoardView = game.get("_board")
+	solved_board.sync_from_state(false)
 	game.call("_check_end")
 	await get_tree().create_timer(2.2).timeout
 	var result: Node = game.get("_result_overlay")

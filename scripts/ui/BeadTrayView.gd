@@ -51,8 +51,8 @@ func set_bead_diameter_px(value: float) -> void:
 func _draw() -> void:
 	if state == null or size.x < 2.0 or size.y < 2.0:
 		return
-	var columns := maxi(1, int(state.level.get("tray_columns", 12)))
-	var capacity := maxi(1, int(state.level.get("tray_capacity", 36)))
+	var columns := maxi(1, int(state.level.get("tray_columns", 15)))
+	var capacity := maxi(1, int(state.level.get("tray_capacity", 60)))
 	var rows := int(ceil(float(capacity) / float(columns)))
 	var cell_width := size.x / float(columns)
 	var cell_height := size.y / float(rows)
@@ -86,8 +86,8 @@ func _draw() -> void:
 
 
 func slot_local_position(index: int) -> Vector2:
-	var columns := maxi(1, int(state.level.get("tray_columns", 12))) if state != null else 12
-	var capacity := maxi(1, int(state.level.get("tray_capacity", 36))) if state != null else 36
+	var columns := maxi(1, int(state.level.get("tray_columns", 15))) if state != null else 15
+	var capacity := maxi(1, int(state.level.get("tray_capacity", 60))) if state != null else 60
 	var rows := int(ceil(float(capacity) / float(columns)))
 	var cell_width := size.x / float(columns)
 	var cell_height := size.y / float(rows)
@@ -184,7 +184,7 @@ func _handle_touch_move(local_position: Vector2) -> void:
 		_drag_activated = true
 	if _drag_activated:
 		tray_drag_moved.emit(get_global_transform() * local_position)
-	queue_redraw()
+		queue_redraw()
 
 
 func _handle_touch_up(local_position: Vector2) -> void:
@@ -205,8 +205,8 @@ func _handle_touch_up(local_position: Vector2) -> void:
 func _pick_slot(local_position: Vector2) -> int:
 	if state == null:
 		return -1
-	var columns := maxi(1, int(state.level.get("tray_columns", 12)))
-	var capacity := maxi(1, int(state.level.get("tray_capacity", 36)))
+	var columns := maxi(1, int(state.level.get("tray_columns", 15)))
+	var capacity := maxi(1, int(state.level.get("tray_capacity", 60)))
 	var rows := int(ceil(float(capacity) / float(columns)))
 	var cell_width := size.x / float(columns)
 	var cell_height := size.y / float(rows)

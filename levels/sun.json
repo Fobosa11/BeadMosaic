@@ -4,9 +4,9 @@
   "subtitle": "A warm smiling sun with orange rays.",
   "order": 7,
   "difficulty": 3,
-  "bead_radius": 20.0,
-  "tray_capacity": 36,
-  "tray_columns": 12,
+  "bead_radius": 12.5,
+  "tray_capacity": 60,
+  "tray_columns": 15,
   "seed": 78007,
   "motif": "none",
   "par_moves": 45,
@@ -16,7 +16,7 @@
     {
       "id": "region_6",
       "name": "yellow",
-      "target_color": "#f5d22e",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           64.3357,
@@ -2439,7 +2439,7 @@
     {
       "id": "region_16",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           73.7644,
@@ -2935,7 +2935,7 @@
     {
       "id": "region_5",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           73.816,
@@ -3375,7 +3375,7 @@
     {
       "id": "region_4",
       "name": "yellow",
-      "target_color": "#f5d22e",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           53.3078,
@@ -3727,7 +3727,7 @@
     {
       "id": "region_1",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           63.1507,
@@ -4311,7 +4311,7 @@
     {
       "id": "region_25",
       "name": "yellow",
-      "target_color": "#f5d22e",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           60.9548,
@@ -4751,7 +4751,7 @@
     {
       "id": "region_17",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           53.8315,
@@ -5143,7 +5143,7 @@
     {
       "id": "region_21",
       "name": "yellow",
-      "target_color": "#f5d22e",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           54.7832,
@@ -5487,7 +5487,7 @@
     {
       "id": "region_22",
       "name": "yellow",
-      "target_color": "#f5d22e",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           71.9673,
@@ -5895,7 +5895,7 @@
     {
       "id": "region_2",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           58.1374,
@@ -6343,7 +6343,7 @@
     {
       "id": "region_23",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           59.3827,
@@ -6695,7 +6695,7 @@
     {
       "id": "region_3",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           68.4071,
@@ -7007,7 +7007,7 @@
     {
       "id": "region_24",
       "name": "yellow",
-      "target_color": "#f5d22e",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           67.8417,
@@ -7399,7 +7399,7 @@
     {
       "id": "region_14",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           53.4899,
@@ -7839,7 +7839,7 @@
     {
       "id": "region_15",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           74.4608,
@@ -8239,7 +8239,7 @@
     {
       "id": "region_19",
       "name": "yellow",
-      "target_color": "#f5d22e",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           53.009,
@@ -8535,7 +8535,7 @@
     {
       "id": "region_20",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           74.7432,
@@ -8839,7 +8839,7 @@
     {
       "id": "region_7",
       "name": "yellow",
-      "target_color": "#f5d22e",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           61.7927,
@@ -9327,7 +9327,7 @@
     {
       "id": "region_10",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           67.9682,
@@ -9722,7 +9722,7 @@
     {
       "id": "region_8",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#00B4D8",
       "polygon": [
         [
           57.0073,
@@ -10021,7 +10021,7 @@
     {
       "id": "region_11",
       "name": "tan",
-      "target_color": "#e7c093",
+      "target_color": "#FFF3B0",
       "polygon": [
         [
           69.2062,
@@ -10221,7 +10221,7 @@
     {
       "id": "region_9",
       "name": "rose",
-      "target_color": "#f5aec3",
+      "target_color": "#F72585",
       "polygon": [
         [
           57.912,
@@ -10373,7 +10373,7 @@
     {
       "id": "region_12",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#43AA8B",
       "polygon": [
         [
           60.6895,
@@ -10765,7 +10765,7 @@
     {
       "id": "region_13",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#6F4518",
       "polygon": [
         [
           64.8825,
@@ -11157,7 +11157,7 @@
     {
       "id": "region_18",
       "name": "sky",
-      "target_color": "#77c9f0",
+      "target_color": "#8338EC",
       "polygon": [
         [
           74.1327,

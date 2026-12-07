@@ -17,8 +17,8 @@ var palette: Array[Color] = []
 var palette_hex: Array[String] = []
 var segment_color: PackedInt32Array = PackedInt32Array()
 var tray: Array[int] = []
-var tray_capacity: int = 36
-var tray_columns: int = 12
+var tray_capacity: int = 60
+var tray_columns: int = 15
 var total_cells: int = 0
 var moves: int = 0
 var boosters_used: int = 0
@@ -43,8 +43,8 @@ func setup(level_data: Dictionary) -> bool:
 	won = false
 	lost = false
 	next_bead_id = 1
-	tray_capacity = int(level.get("tray_capacity", 36))
-	tray_columns = int(level.get("tray_columns", 12))
+	tray_capacity = int(level.get("tray_capacity", 60))
+	tray_columns = int(level.get("tray_columns", 15))
 
 	var raw_segments: Array = level.get("segments", [])
 	if raw_segments.is_empty():

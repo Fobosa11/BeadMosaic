@@ -4,9 +4,9 @@
   "subtitle": "Four jewelled wings and a tiny dark body.",
   "order": 1,
   "difficulty": 1,
-  "bead_radius": 20.0,
-  "tray_capacity": 36,
-  "tray_columns": 12,
+  "bead_radius": 11.1,
+  "tray_capacity": 60,
+  "tray_columns": 15,
   "seed": 11001,
   "motif": "none",
   "par_moves": 45,
@@ -16,7 +16,7 @@
     {
       "id": "region_192",
       "name": "brown",
-      "target_color": "#925b37",
+      "target_color": "#6F4518",
       "polygon": [
         [
           28.1207,
@@ -15101,7 +15101,7 @@
     {
       "id": "region_216",
       "name": "brown",
-      "target_color": "#925b37",
+      "target_color": "#6F4518",
       "polygon": [
         [
           24.1404,
@@ -15917,7 +15917,7 @@
     {
       "id": "region_220",
       "name": "pink",
-      "target_color": "#f47ba1",
+      "target_color": "#F72585",
       "polygon": [
         [
           34.2053,
@@ -16261,7 +16261,7 @@
     {
       "id": "region_221",
       "name": "pink",
-      "target_color": "#f47ba1",
+      "target_color": "#F72585",
       "polygon": [
         [
           38.5218,
@@ -16653,7 +16653,7 @@
     {
       "id": "region_218",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           46.16,
@@ -17237,7 +17237,7 @@
     {
       "id": "region_217",
       "name": "yellow",
-      "target_color": "#f5d22e",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           29.2574,
@@ -17629,7 +17629,7 @@
     {
       "id": "region_201",
       "name": "blue",
-      "target_color": "#1e60bd",
+      "target_color": "#4361EE",
       "polygon": [
         [
           36.1264,
@@ -18309,7 +18309,7 @@
     {
       "id": "region_194",
       "name": "sky",
-      "target_color": "#77c9f0",
+      "target_color": "#43AA8B",
       "polygon": [
         [
           43.6401,
@@ -19333,7 +19333,7 @@
     {
       "id": "region_193",
       "name": "sky",
-      "target_color": "#77c9f0",
+      "target_color": "#43AA8B",
       "polygon": [
         [
           30.0707,
@@ -20221,7 +20221,7 @@
     {
       "id": "region_210",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           43.5645,
@@ -20613,7 +20613,7 @@
     {
       "id": "region_209",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           28.7027,
@@ -21053,7 +21053,7 @@
     {
       "id": "region_197",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           30.3063,
@@ -21597,7 +21597,7 @@
     {
       "id": "region_223",
       "name": "yellow",
-      "target_color": "#f5d22e",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           47.7302,
@@ -21997,7 +21997,7 @@
     {
       "id": "region_198",
       "name": "yellow",
-      "target_color": "#f5d22e",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           41.9518,
@@ -22389,7 +22389,7 @@
     {
       "id": "region_222",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           25.2556,
@@ -22789,7 +22789,7 @@
     {
       "id": "region_224",
       "name": "blue",
-      "target_color": "#1e60bd",
+      "target_color": "#4361EE",
       "polygon": [
         [
           48.2686,
@@ -23101,7 +23101,7 @@
     {
       "id": "region_196",
       "name": "pink",
-      "target_color": "#f47ba1",
+      "target_color": "#F72585",
       "polygon": [
         [
           40.9414,
@@ -23397,7 +23397,7 @@
     {
       "id": "region_195",
       "name": "brown",
-      "target_color": "#925b37",
+      "target_color": "#6F4518",
       "polygon": [
         [
           31.3073,
@@ -23741,7 +23741,7 @@
     {
       "id": "region_225",
       "name": "blue",
-      "target_color": "#1e60bd",
+      "target_color": "#4361EE",
       "polygon": [
         [
           25.942,
@@ -23997,7 +23997,7 @@
     {
       "id": "region_200",
       "name": "yellow",
-      "target_color": "#f5d22e",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           44.3783,
@@ -24437,7 +24437,7 @@
     {
       "id": "region_199",
       "name": "yellow",
-      "target_color": "#f5d22e",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           28.1571,
@@ -24933,7 +24933,7 @@
     {
       "id": "region_208",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           47.3204,
@@ -25421,7 +25421,7 @@
     {
       "id": "region_207",
       "name": "tan",
-      "target_color": "#e7c093",
+      "target_color": "#FFF3B0",
       "polygon": [
         [
           25.0618,
@@ -25717,7 +25717,7 @@
     {
       "id": "region_211",
       "name": "blue",
-      "target_color": "#1e60bd",
+      "target_color": "#4361EE",
       "polygon": [
         [
           46.5506,
@@ -26029,7 +26029,7 @@
     {
       "id": "region_202",
       "name": "blue",
-      "target_color": "#1e60bd",
+      "target_color": "#4361EE",
       "polygon": [
         [
           26.0052,
@@ -26421,7 +26421,7 @@
     {
       "id": "region_212",
       "name": "blue",
-      "target_color": "#1e60bd",
+      "target_color": "#4361EE",
       "polygon": [
         [
           26.9288,
@@ -26677,7 +26677,7 @@
     {
       "id": "region_203",
       "name": "periwinkle",
-      "target_color": "#7d95f4",
+      "target_color": "#8338EC",
       "polygon": [
         [
           46.237,
@@ -26893,7 +26893,7 @@
     {
       "id": "region_214",
       "name": "blue",
-      "target_color": "#1e60bd",
+      "target_color": "#4361EE",
       "polygon": [
         [
           31.0467,
@@ -27189,7 +27189,7 @@
     {
       "id": "region_215",
       "name": "brown",
-      "target_color": "#925b37",
+      "target_color": "#6F4518",
       "polygon": [
         [
           42.4327,
@@ -27485,7 +27485,7 @@
     {
       "id": "region_213",
       "name": "cream",
-      "target_color": "#f8f0e2",
+      "target_color": "#FFF3B0",
       "polygon": [
         [
           23.5487,
@@ -27637,7 +27637,7 @@
     {
       "id": "region_226",
       "name": "cream",
-      "target_color": "#f8f0e2",
+      "target_color": "#FFF3B0",
       "polygon": [
         [
           28.3461,

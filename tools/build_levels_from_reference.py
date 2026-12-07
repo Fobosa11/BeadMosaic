@@ -25,6 +25,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from shapely.geometry import LinearRing, MultiPolygon, Polygon
+from level_palette import assign_high_contrast_palette
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "docs" / "reference" / "bead_patterns.jpg"
@@ -79,47 +80,49 @@ class ObjectSpec:
 OBJECTS = [
     ObjectSpec(
         "butterfly", "Butterfly", "Four jewelled wings and a tiny dark body.",
-        ["red", "pink", "orange", "yellow", "green", "teal", "cyan", "sky", "blue", "periwinkle", "purple", "magenta", "rose", "cream"],
-        bead_radius=14.5, min_area=300, par_moves=42, seed=11001,
+        ["red", "orange", "yellow", "green", "cyan", "blue", "purple", "pink", "cream"],
+        bead_radius=11.1, min_area=300, par_moves=42, seed=11001,
     ),
     ObjectSpec(
         "watermelon", "Watermelon", "A cool slice with a bright green rind.",
-        ["red", "green", "cream"], bead_radius=16.5, min_area=500, par_moves=34, seed=23002,
+        ["red", "green", "cream", "yellow", "pink", "blue", "orange"],
+        bead_radius=12.3, min_area=500, par_moves=34, seed=23002,
     ),
     ObjectSpec(
         "cat", "Cat", "A warm little face with pink ears and whiskers.",
-        ["tan", "orange", "pink"], bead_radius=16.0, min_area=650, ink_min_area=900.0, drop_pink_below=0.65, par_moves=38, seed=34003,
+        ["tan", "orange", "pink", "cream", "brown", "purple", "cyan", "yellow"], bead_radius=16.0, min_area=650, ink_min_area=900.0, drop_pink_below=0.65, par_moves=38, seed=34003,
     ),
     ObjectSpec(
         "balloon", "Balloon", "A striped balloon, basket and a pocket of sky.",
-        ["red", "orange", "yellow", "green", "cyan", "sky", "blue", "cream", "tan", "brown"],
-        bead_radius=15.0, min_area=360, par_moves=42, seed=45004,
+        ["red", "orange", "yellow", "green", "cyan", "blue", "cream", "pink"],
+        bead_radius=11.6, min_area=360, par_moves=42, seed=45004,
     ),
     ObjectSpec(
         "rocket", "Rocket", "A toy rocket with a warm flame and a blue porthole.",
         ["red", "cream", "orange", "yellow", "cyan", "sky", "blue", "periwinkle"],
-        bead_radius=15.5, min_area=400, par_moves=38, seed=56005,
+        bead_radius=10.0, min_area=400, par_moves=38, seed=56005,
     ),
     ObjectSpec(
         "strawberry", "Strawberry", "A bright berry with a crown of green leaves.",
-        ["red", "green", "yellow", "cream"], bead_radius=16.0, min_area=360, par_moves=36, seed=67006,
+        ["red", "green", "yellow", "cream", "orange", "pink", "brown"], bead_radius=12.3, min_area=360, par_moves=36, seed=67006,
     ),
     ObjectSpec(
         "sun", "Sun", "A warm smiling sun with orange rays.",
-        ["yellow", "orange", "red", "pink"], bead_radius=15.5, min_area=380, par_moves=36, seed=78007,
+        ["yellow", "orange", "red", "pink", "cream", "blue", "purple"], bead_radius=12.5, min_area=380, par_moves=36, seed=78007,
     ),
     ObjectSpec(
         "cupcake", "Cupcake", "Pink frosting, a golden wrapper and sugar sprinkles.",
-        ["pink", "magenta", "cream", "tan", "orange", "yellow", "green", "cyan", "blue", "red"],
-        bead_radius=14.0, min_area=260, par_moves=46, seed=89008,
+        ["pink", "magenta", "cream", "tan", "orange", "yellow", "green", "blue"],
+        bead_radius=12.4, min_area=260, par_moves=46, seed=89008,
     ),
     ObjectSpec(
         "fish", "Fish", "A tropical fish in blue, yellow and tangerine.",
-        ["blue", "periwinkle", "cyan", "teal", "yellow", "orange", "cream"], bead_radius=14.5, min_area=320, par_moves=40, seed=90009,
+        ["blue", "periwinkle", "cyan", "teal", "yellow", "orange", "cream"], bead_radius=12.1, min_area=320, par_moves=40, seed=90009,
     ),
     ObjectSpec(
         "mushroom", "Mushroom", "A red toadstool with cream spots and a little door.",
-        ["red", "cream", "tan", "brown"], bead_radius=16.0, min_area=420, cream_min_extent=0.5, par_moves=36, seed=100010,
+        ["red", "cream", "tan", "brown", "green", "blue", "yellow"],
+        bead_radius=13.6, min_area=420, cream_min_extent=0.5, par_moves=36, seed=100010,
     ),
 ]
 
@@ -249,9 +252,9 @@ def normalize_segments(segments: list[dict]) -> tuple[list[dict], dict]:
 
 
 def count_cells(segments: list[dict], bead_radius: float) -> int:
-    col_step = 2.0 * bead_radius * 0.94
-    row_step = math.sqrt(3.0) * bead_radius * 0.94
-    margin = bead_radius * 0.90
+    col_step = 2.0 * bead_radius
+    row_step = math.sqrt(3.0) * bead_radius
+    margin = bead_radius * 0.55
     total = 0
     for segment in segments:
         polygon = np.array(segment["polygon"], dtype=np.float32)
@@ -452,8 +455,8 @@ def build_level(spec: ObjectSpec, image: np.ndarray, found: tuple[str, int, int,
         "order": OBJECTS.index(spec) + 1,
         "difficulty": 1 + (OBJECTS.index(spec) % 4),
         "bead_radius": spec.bead_radius,
-        "tray_capacity": 36,
-        "tray_columns": 12,
+        "tray_capacity": 60,
+        "tray_columns": 15,
         "seed": spec.seed,
         "motif": spec.motif,
         "par_moves": spec.par_moves,
@@ -469,6 +472,7 @@ def build_level(spec: ObjectSpec, image: np.ndarray, found: tuple[str, int, int,
             "polygon": segment["polygon"],
             "holes": segment["holes"],
         })
+    assign_high_contrast_palette(level["segments"])
     return level
 
 

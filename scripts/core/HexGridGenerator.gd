@@ -6,7 +6,7 @@ extends RefCounted
 ## and the 6-neighbour graph is restricted to the segment that owns the cell.
 
 const CIRCLE_PACK := 1.0
-const EDGE_MARGIN_FACTOR := 0.85
+const EDGE_MARGIN_FACTOR := 0.55
 const BEAD_DIAMETER_FACTOR := 2.30940107676
 
 
@@ -21,6 +21,7 @@ static func build(segments: Array[Dictionary], bead_radius: float) -> Dictionary
 		var polygon: PackedVector2Array = segment["polygon"]
 		var holes: Array = segment.get("holes", [])
 		var cells := _cells_in_polygon(polygon, holes, col_step, row_step, margin)
+		var segment_bounds := _bounds_of(polygon)
 		var key_to_index: Dictionary = {}
 		for i in cells.size():
 			key_to_index[Vector2i(int(cells[i]["col"]), int(cells[i]["row"]))] = i
@@ -52,6 +53,7 @@ static func build(segments: Array[Dictionary], bead_radius: float) -> Dictionary
 		var built := segment.duplicate(false)
 		built["cells"] = cells
 		built["cell_count"] = cells.size()
+		built["bounds"] = segment_bounds
 		built["decorative"] = cells.is_empty()
 		built_segments.append(built)
 		total_cells += cells.size()
@@ -68,6 +70,7 @@ static func _cells_in_polygon(polygon: PackedVector2Array, holes: Array, col_ste
 	var result: Array[Dictionary] = []
 	if polygon.size() < 3:
 		return result
+	var hit_radius := margin / EDGE_MARGIN_FACTOR * 1.12
 	var bounds := _bounds_of(polygon)
 	bounds = bounds.grow(col_step * 0.5)
 	var row_start := int(floor(bounds.position.y / row_step)) - 1
@@ -91,6 +94,7 @@ static func _cells_in_polygon(polygon: PackedVector2Array, holes: Array, col_ste
 				continue
 			result.append({
 				"pos": center,
+				"rect": Rect2(center - Vector2.ONE * hit_radius, Vector2.ONE * hit_radius * 2.0),
 				"col": col,
 				"row": row,
 				"neighbours": [],

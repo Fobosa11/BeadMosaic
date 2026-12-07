@@ -23,6 +23,7 @@ from PIL import Image, ImageDraw, ImageFont
 from shapely.geometry import MultiPolygon, Polygon
 from shapely.ops import unary_union
 from svgpathtools import Line, parse_path
+from level_palette import assign_high_contrast_palette
 
 ROOT = Path(__file__).resolve().parents[1]
 SVG = ROOT / "docs" / "reference" / "contours-vector.svg"
@@ -75,6 +76,7 @@ SUBTITLES = [
     "A red toadstool with cream spots and a little door.",
 ]
 SEEDS = [11001, 23002, 34003, 45004, 56005, 67006, 78007, 89008, 90009, 100010]
+BEAD_RADII = [11.1, 12.3, 16.0, 11.6, 10.0, 12.3, 12.5, 12.4, 12.1, 13.6]
 
 # Raster object order (top row, then bottom row) measured from the reference.
 RASTER_BOXES = [
@@ -389,15 +391,16 @@ def build_level(object_index: int, shapes: list[Shape], image: np.ndarray) -> di
             })
     if not segments:
         return None
+    assign_high_contrast_palette(segments)
     level = {
         "id": TITLES[object_index].lower().replace(" ", "_"),
         "title": TITLES[object_index],
         "subtitle": SUBTITLES[object_index],
         "order": object_index + 1,
         "difficulty": 1 + object_index % 4,
-        "bead_radius": 14.0,
-        "tray_capacity": 36,
-        "tray_columns": 12,
+        "bead_radius": BEAD_RADII[object_index],
+        "tray_capacity": 60,
+        "tray_columns": 15,
         "seed": SEEDS[object_index],
         "motif": "none",
         "par_moves": 45,

@@ -4,9 +4,9 @@
   "subtitle": "A bright berry with a crown of green leaves.",
   "order": 6,
   "difficulty": 2,
-  "bead_radius": 20.0,
-  "tray_capacity": 36,
-  "tray_columns": 12,
+  "bead_radius": 12.3,
+  "tray_capacity": 60,
+  "tray_columns": 15,
   "seed": 67006,
   "motif": "none",
   "par_moves": 45,
@@ -16,7 +16,7 @@
     {
       "id": "region_27",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           32.8793,
@@ -7671,7 +7671,7 @@
     {
       "id": "region_56",
       "name": "green",
-      "target_color": "#25b04c",
+      "target_color": "#43AA8B",
       "polygon": [
         [
           27.3526,
@@ -9287,7 +9287,7 @@
     {
       "id": "region_57",
       "name": "green",
-      "target_color": "#25b04c",
+      "target_color": "#43AA8B",
       "polygon": [
         [
           30.3272,
@@ -9647,7 +9647,7 @@
     {
       "id": "region_58",
       "name": "green",
-      "target_color": "#25b04c",
+      "target_color": "#43AA8B",
       "polygon": [
         [
           34.2893,
@@ -10095,7 +10095,7 @@
     {
       "id": "region_47",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           34.4775,
@@ -10634,7 +10634,7 @@
     {
       "id": "region_51",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           22.0479,
@@ -11125,7 +11125,7 @@
     {
       "id": "region_32",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           33.8537,
@@ -11568,7 +11568,7 @@
     {
       "id": "region_53",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           39.8599,
@@ -12059,7 +12059,7 @@
     {
       "id": "region_38",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           36.5485,
@@ -12550,7 +12550,7 @@
     {
       "id": "region_30",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           28.1236,
@@ -13089,7 +13089,7 @@
     {
       "id": "region_34",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           31.2781,
@@ -13580,7 +13580,7 @@
     {
       "id": "region_45",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           27.5832,
@@ -13927,7 +13927,7 @@
     {
       "id": "region_36",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           25.277,
@@ -14322,7 +14322,7 @@
     {
       "id": "region_49",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           30.8142,
@@ -14717,7 +14717,7 @@
     {
       "id": "region_40",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           22.9629,
@@ -15160,7 +15160,7 @@
     {
       "id": "region_28",
       "name": "brown",
-      "target_color": "#925b37",
+      "target_color": "#6F4518",
       "polygon": [
         [
           31.0639,
@@ -15603,7 +15603,7 @@
     {
       "id": "region_48",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           35.1577,
@@ -15803,7 +15803,7 @@
     {
       "id": "region_54",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           40.6541,
@@ -16051,7 +16051,7 @@
     {
       "id": "region_46",
       "name": "yellow",
-      "target_color": "#f5d22e",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           28.2477,
@@ -16203,7 +16203,7 @@
     {
       "id": "region_33",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           34.6239,
@@ -16403,7 +16403,7 @@
     {
       "id": "region_50",
       "name": "yellow",
-      "target_color": "#f5d22e",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           31.7385,
@@ -16555,7 +16555,7 @@
     {
       "id": "region_31",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           28.8024,
@@ -16803,7 +16803,7 @@
     {
       "id": "region_52",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           23.0565,
@@ -17099,7 +17099,7 @@
     {
       "id": "region_35",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           31.7344,
@@ -17299,7 +17299,7 @@
     {
       "id": "region_39",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           37.4642,
@@ -17595,7 +17595,7 @@
     {
       "id": "region_29",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           31.8103,
@@ -17795,7 +17795,7 @@
     {
       "id": "region_37",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           26.118,
@@ -17995,7 +17995,7 @@
     {
       "id": "region_41",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#4361EE",
       "polygon": [
         [
           23.7104,
@@ -18195,7 +18195,7 @@
     {
       "id": "region_43",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#8338EC",
       "polygon": [
         [
           38.9254,
@@ -18595,7 +18595,7 @@
     {
       "id": "region_44",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#00B4D8",
       "polygon": [
         [
           39.3803,
@@ -18747,7 +18747,7 @@
     {
       "id": "region_42",
       "name": "teal",
-      "target_color": "#15b5a4",
+      "target_color": "#FFF3B0",
       "polygon": [
         [
           39.5986,

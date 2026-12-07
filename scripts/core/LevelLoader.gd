@@ -12,8 +12,8 @@ extends RefCounted
 const DESIGN_SIZE := 900.0
 const ART_MARGIN := 40.0
 const DEFAULT_BEAD_RADIUS := 23.0
-const DEFAULT_TRAY_CAPACITY := 36
-const DEFAULT_TRAY_COLUMNS := 12
+const DEFAULT_TRAY_CAPACITY := 60
+const DEFAULT_TRAY_COLUMNS := 15
 const SVG_FALLBACK_COLORS: Array[Color] = [
 	BeadPalette.CORAL, BeadPalette.AMBER, BeadPalette.MINT, BeadPalette.SKY,
 	BeadPalette.VIOLET, BeadPalette.PINK, BeadPalette.TEAL, BeadPalette.ORANGE,
@@ -86,7 +86,7 @@ static func _load_json(text: String, path: String) -> Dictionary:
 		if polygon.size() < 3 or absf(_polygon_area(polygon)) < 1.0:
 			continue
 		var fill := String(segment.get("target_color", segment.get("fill", "")))
-		var color := BeadPalette.vibrant_crystal_color(_parse_color(fill, SVG_FALLBACK_COLORS[index % SVG_FALLBACK_COLORS.size()]))
+		var color := _parse_color(fill, SVG_FALLBACK_COLORS[index % SVG_FALLBACK_COLORS.size()])
 		var seg_id := String(segment.get("id", "segment_%d" % index))
 		var holes: Array[PackedVector2Array] = []
 		var raw_holes: Variant = segment.get("holes", [])
@@ -147,7 +147,7 @@ static func _load_svg(text: String, path: String) -> Dictionary:
 			continue
 		if fill.is_empty():
 			fill = SVG_FALLBACK_COLORS[index % SVG_FALLBACK_COLORS.size()].to_html(false)
-		var color := BeadPalette.vibrant_crystal_color(_parse_color(fill, SVG_FALLBACK_COLORS[index % SVG_FALLBACK_COLORS.size()]))
+		var color := _parse_color(fill, SVG_FALLBACK_COLORS[index % SVG_FALLBACK_COLORS.size()])
 
 		var polygons: Array[PackedVector2Array] = []
 		match tag:
@@ -262,12 +262,10 @@ static func _normalise_level(raw: Dictionary, segments: Array[Dictionary], path:
 	var id := String(raw.get("id", _slugify(title)))
 	if id.is_empty():
 		id = _slugify(path.get_file().get_basename())
-	var bead_radius := clampf(float(raw.get("bead_radius", DEFAULT_BEAD_RADIUS)), 10.0, 45.0)
+	var bead_radius := clampf(float(raw.get("bead_radius", DEFAULT_BEAD_RADIUS)), 8.0, 45.0)
 	var columns := clampi(int(raw.get("tray_columns", DEFAULT_TRAY_COLUMNS)), 4, 16)
 	var capacity := clampi(int(raw.get("tray_capacity", DEFAULT_TRAY_CAPACITY)), 8, 60)
-	# Keep the buffer to the designed 2-3 visual rows. A designer can still ask
-	# for more slots by increasing tray_columns.
-	capacity = mini(capacity, columns * 3)
+	capacity = mini(capacity, columns * 4)
 	var seed_value := int(raw.get("seed", absi(path.hash()) + 17))
 	if seed_value == 0:
 		seed_value = 202604

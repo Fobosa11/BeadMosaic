@@ -4,9 +4,9 @@
   "subtitle": "A warm little face with pink ears.",
   "order": 3,
   "difficulty": 3,
-  "bead_radius": 20.0,
-  "tray_capacity": 36,
-  "tray_columns": 12,
+  "bead_radius": 16.0,
+  "tray_capacity": 60,
+  "tray_columns": 15,
   "seed": 34003,
   "motif": "none",
   "par_moves": 45,
@@ -1131,7 +1131,7 @@
     {
       "id": "region_230",
       "name": "tan",
-      "target_color": "#e7c093",
+      "target_color": "#FFF3B0",
       "polygon": [
         [
           99.9822,
@@ -8218,7 +8218,7 @@
     {
       "id": "region_243",
       "name": "brown",
-      "target_color": "#925b37",
+      "target_color": "#6F4518",
       "polygon": [
         [
           87.0249,
@@ -9239,7 +9239,7 @@
     {
       "id": "region_241",
       "name": "brown",
-      "target_color": "#925b37",
+      "target_color": "#6F4518",
       "polygon": [
         [
           107.0583,
@@ -9922,7 +9922,7 @@
     {
       "id": "region_244",
       "name": "pink",
-      "target_color": "#f47ba1",
+      "target_color": "#F72585",
       "polygon": [
         [
           87.6995,
@@ -10410,7 +10410,7 @@
     {
       "id": "region_231",
       "name": "cream",
-      "target_color": "#f8f0e2",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           95.5687,
@@ -11581,7 +11581,7 @@
     {
       "id": "region_242",
       "name": "pink",
-      "target_color": "#f47ba1",
+      "target_color": "#F72585",
       "polygon": [
         [
           107.9362,
@@ -11925,7 +11925,7 @@
     {
       "id": "region_235",
       "name": "tan",
-      "target_color": "#e7c093",
+      "target_color": "#FFF3B0",
       "polygon": [
         [
           104.1425,
@@ -12320,7 +12320,7 @@
     {
       "id": "region_233",
       "name": "cream",
-      "target_color": "#f8f0e2",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           89.8605,
@@ -12619,7 +12619,7 @@
     {
       "id": "region_234",
       "name": "cream",
-      "target_color": "#f8f0e2",
+      "target_color": "#F3722C",
       "polygon": [
         [
           91.2266,
@@ -12771,7 +12771,7 @@
     {
       "id": "region_236",
       "name": "tan",
-      "target_color": "#e7c093",
+      "target_color": "#43AA8B",
       "polygon": [
         [
           105.476,
@@ -12971,7 +12971,7 @@
     {
       "id": "region_247",
       "name": "cream",
-      "target_color": "#f8f0e2",
+      "target_color": "#8338EC",
       "polygon": [
         [
           110.0405,
@@ -13171,7 +13171,7 @@
     {
       "id": "region_245",
       "name": "brown",
-      "target_color": "#925b37",
+      "target_color": "#00B4D8",
       "polygon": [
         [
           90.9771,

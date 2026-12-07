@@ -4,9 +4,9 @@
   "subtitle": "A red toadstool with cream spots and a little door.",
   "order": 10,
   "difficulty": 2,
-  "bead_radius": 20.0,
-  "tray_capacity": 36,
-  "tray_columns": 12,
+  "bead_radius": 13.6,
+  "tray_capacity": 60,
+  "tray_columns": 15,
   "seed": 100010,
   "motif": "none",
   "par_moves": 45,
@@ -16,7 +16,7 @@
     {
       "id": "region_112",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           151.2881,
@@ -3861,7 +3861,7 @@
     {
       "id": "region_102",
       "name": "tan",
-      "target_color": "#e7c093",
+      "target_color": "#FFF3B0",
       "polygon": [
         [
           155.2264,
@@ -5896,7 +5896,7 @@
     {
       "id": "region_108",
       "name": "brown",
-      "target_color": "#925b37",
+      "target_color": "#6F4518",
       "polygon": [
         [
           160.0028,
@@ -6693,7 +6693,7 @@
     {
       "id": "region_115",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           159.296,
@@ -7376,7 +7376,7 @@
     {
       "id": "region_116",
       "name": "cream",
-      "target_color": "#f8f0e2",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           161.0497,
@@ -7672,7 +7672,7 @@
     {
       "id": "region_123",
       "name": "cream",
-      "target_color": "#f8f0e2",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           155.8025,
@@ -7968,7 +7968,7 @@
     {
       "id": "region_103",
       "name": "tan",
-      "target_color": "#e7c093",
+      "target_color": "#FFF3B0",
       "polygon": [
         [
           153.4905,
@@ -9025,7 +9025,7 @@
     {
       "id": "region_117",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           151.6485,
@@ -9612,7 +9612,7 @@
     {
       "id": "region_118",
       "name": "cream",
-      "target_color": "#f8f0e2",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           153.039,
@@ -9908,7 +9908,7 @@
     {
       "id": "region_122",
       "name": "cream",
-      "target_color": "#f8f0e2",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           164.8035,
@@ -10164,7 +10164,7 @@
     {
       "id": "region_113",
       "name": "cream",
-      "target_color": "#f8f0e2",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           168.0128,
@@ -10751,7 +10751,7 @@
     {
       "id": "region_121",
       "name": "cream",
-      "target_color": "#f8f0e2",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           145.8643,
@@ -11095,7 +11095,7 @@
     {
       "id": "region_114",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           169.3008,
@@ -11343,7 +11343,7 @@
     {
       "id": "region_120",
       "name": "brown",
-      "target_color": "#925b37",
+      "target_color": "#6F4518",
       "polygon": [
         [
           165.9887,
@@ -11639,7 +11639,7 @@
     {
       "id": "region_119",
       "name": "brown",
-      "target_color": "#925b37",
+      "target_color": "#6F4518",
       "polygon": [
         [
           151.6025,
@@ -11983,7 +11983,7 @@
     {
       "id": "region_107",
       "name": "teal",
-      "target_color": "#15b5a4",
+      "target_color": "#43AA8B",
       "polygon": [
         [
           156.1659,
@@ -12191,7 +12191,7 @@
     {
       "id": "region_106",
       "name": "brown",
-      "target_color": "#925b37",
+      "target_color": "#6F4518",
       "polygon": [
         [
           154.2148,
@@ -12399,7 +12399,7 @@
     {
       "id": "region_104",
       "name": "tan",
-      "target_color": "#e7c093",
+      "target_color": "#FFF3B0",
       "polygon": [
         [
           154.2473,
@@ -12559,7 +12559,7 @@
     {
       "id": "region_105",
       "name": "tan",
-      "target_color": "#e7c093",
+      "target_color": "#4361EE",
       "polygon": [
         [
           155.2373,
@@ -12767,7 +12767,7 @@
     {
       "id": "region_109",
       "name": "brown",
-      "target_color": "#925b37",
+      "target_color": "#8338EC",
       "polygon": [
         [
           159.0368,
@@ -13258,7 +13258,7 @@
     {
       "id": "region_110",
       "name": "tan",
-      "target_color": "#e7c093",
+      "target_color": "#00B4D8",
       "polygon": [
         [
           159.6838,

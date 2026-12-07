@@ -4,9 +4,9 @@
   "subtitle": "A striped balloon, basket and a pocket of sky.",
   "order": 4,
   "difficulty": 4,
-  "bead_radius": 20.0,
-  "tray_capacity": 36,
-  "tray_columns": 12,
+  "bead_radius": 11.6,
+  "tray_capacity": 60,
+  "tray_columns": 15,
   "seed": 45004,
   "motif": "none",
   "par_moves": 45,
@@ -525,7 +525,7 @@
     {
       "id": "region_163",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           130.579,
@@ -1165,7 +1165,7 @@
     {
       "id": "region_162",
       "name": "cyan",
-      "target_color": "#38c7e7",
+      "target_color": "#00B4D8",
       "polygon": [
         [
           127.9824,
@@ -1797,7 +1797,7 @@
     {
       "id": "region_164",
       "name": "periwinkle",
-      "target_color": "#7d95f4",
+      "target_color": "#4361EE",
       "polygon": [
         [
           131.8023,
@@ -2533,7 +2533,7 @@
     {
       "id": "region_165",
       "name": "tan",
-      "target_color": "#e7c093",
+      "target_color": "#FFF3B0",
       "polygon": [
         [
           133.3433,
@@ -3261,7 +3261,7 @@
     {
       "id": "region_161",
       "name": "tan",
-      "target_color": "#e7c093",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           126.4495,
@@ -4133,7 +4133,7 @@
     {
       "id": "region_156",
       "name": "sky",
-      "target_color": "#77c9f0",
+      "target_color": "#43AA8B",
       "polygon": [
         [
           131.7099,
@@ -4349,7 +4349,7 @@
     {
       "id": "region_157",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           132.7438,
@@ -4693,7 +4693,7 @@
     {
       "id": "region_158",
       "name": "tan",
-      "target_color": "#e7c093",
+      "target_color": "#6F4518",
       "polygon": [
         [
           127.9887,

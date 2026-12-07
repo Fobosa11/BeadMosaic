@@ -47,8 +47,13 @@ func _test_loaders() -> void:
 	_check(String(levels[0].get("title", "")) == "Butterfly", "first pattern follows the reference order")
 	_check(String(levels[9].get("title", "")) == "Mushroom", "last pattern follows the reference order")
 	for level in levels:
-		_check(float(level.get("bead_radius", 0.0)) >= 10.0, "bead radius present for %s" % String(level.get("id", "?")))
+		_check(float(level.get("bead_radius", 0.0)) >= 8.0, "bead radius present for %s" % String(level.get("id", "?")))
 		_check(not (level.get("segments", []) as Array).is_empty(), "segments present for %s" % String(level.get("id", "?")))
+		_check(int(level.get("tray_capacity", 0)) == 60 and int(level.get("tray_columns", 0)) == 15, "four-row 60-slot tray for %s" % String(level.get("id", "?")))
+		var colors: Dictionary = {}
+		for segment: Dictionary in level.get("segments", []):
+			colors[String(segment.get("target_hex", ""))] = true
+		_check(colors.size() >= 6 and colors.size() <= 9, "six to nine distinct colors for %s" % String(level.get("id", "?")))
 
 
 func _test_geometry_and_counts() -> void:
@@ -58,6 +63,8 @@ func _test_geometry_and_counts() -> void:
 		_check(state.setup(level), "state builds for %s" % String(level.get("id", "?")))
 		if state.total_cells <= 0:
 			continue
+		_check(state.total_cells >= 350 and state.total_cells <= 650, "dense level has 350-650 crystals: %s (%d)" % [String(level.get("id", "?")), state.total_cells])
+		_check(state.palette.size() >= 6 and state.palette.size() <= 9, "runtime palette keeps distinct level colors")
 		_check(state.segments.size() == (level["segments"] as Array).size(), "segment count survives grid generation")
 		var board_counts := {}
 		var expected_counts := {}
@@ -69,8 +76,13 @@ func _test_geometry_and_counts() -> void:
 				board_counts[color] = int(board_counts.get(color, 0)) + 1
 		var valid_neighbours := true
 		var capped_neighbours := true
+		var valid_bounds := true
 		for segment in state.segments:
+			var bounds: Rect2 = segment["bounds"]
 			for cell: Dictionary in segment["cells"]:
+				valid_bounds = valid_bounds and bounds.has_point(cell["pos"])
+				var cell_bounds: Rect2 = cell["rect"]
+				valid_bounds = valid_bounds and cell_bounds.has_point(cell["pos"])
 				var neighbours: Array = cell["neighbours"]
 				capped_neighbours = capped_neighbours and neighbours.size() <= 6
 				for raw_neighbour in neighbours:
@@ -79,6 +91,7 @@ func _test_geometry_and_counts() -> void:
 						valid_neighbours = false
 		_check(valid_neighbours, "all neighbour indices in range")
 		_check(capped_neighbours, "hex neighbours capped at six")
+		_check(valid_bounds, "segment and cell hit rectangles are cached")
 		var expected_counts_ok := true
 		for color: int in expected_counts:
 			if int(board_counts.get(color, 0)) != int(expected_counts[color]):
@@ -104,7 +117,7 @@ func _test_geometry_and_counts() -> void:
 					if _distance_to_polygon(cell_position, hole) < safe_margin:
 						inset_ok = false
 		_check(unique_positions, "different segments never share a lattice position")
-		_check(inset_ok, "every cell centre is inset by at least 0.85R")
+		_check(inset_ok, "every cell centre is inset by at least 0.55R")
 
 
 func _test_holes_and_ink() -> void:

@@ -334,7 +334,7 @@ func _refresh_hero() -> void:
 	_hero_meta.text = "%d shapes   ·   %d colours   ·   %d buffer slots" % [
 		segment_count,
 		unique_colours.size(),
-		int(level.get("tray_capacity", 36)),
+		int(level.get("tray_capacity", 60)),
 	]
 	var level_id := String(level.get("id", ""))
 	var best_moves := SaveManager.get_best_moves(level_id)

@@ -196,7 +196,7 @@ func _build_tray() -> void:
 	buffer_gap.custom_minimum_size = Vector2(24.0, 0.0)
 	buffer_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(buffer_gap)
-	_buffer_label = BeadUI.display_label("0 / 36", 24, BeadPalette.INK, 700)
+	_buffer_label = BeadUI.display_label("0 / 60", 24, BeadPalette.INK, 700)
 	header.add_child(_buffer_label)
 	_tray = BeadTrayView.new()
 	_tray.set_board_view(_board)

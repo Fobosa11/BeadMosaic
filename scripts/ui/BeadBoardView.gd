@@ -1,9 +1,8 @@
 class_name BeadBoardView
 extends Control
 
-## Custom-drawn puzzle board. The silhouette, the empty wells, the crystals and
-## all flight/fall motion live in one lightweight CanvasItem. Nothing is
-## instantiated per bead, which keeps the game comfortable on modest phones.
+## Custom-drawn puzzle board. Settled crystals live in one cached field renderer;
+## only active drags and flights are drawn here.
 
 signal group_drag_started(segment_index: int, cell_index: int, group_cells: Array[int])
 signal group_drag_moved(global_position: Vector2)
@@ -24,10 +23,15 @@ var _offset: Vector2 = Vector2.ZERO
 var _bead_radius_px: float = 23.0
 var _layout_bounds: Rect2 = Rect2()
 var _visuals: Dictionary = {}
+var _field_snapshot: Dictionary = {}
+var _field_renderer: CrystalFieldRenderer
 var _pulse: float = 0.0
 var _layout_ready: bool = false
 var _segment_centers: Array[Vector2] = []
 var _segment_order: Array[int] = []
+var _segment_rects: Array[Rect2] = []
+var _cell_rects: Array = []
+var _depositable_segments: Dictionary = {}
 var _victory_active: bool = false
 var _victory_time: float = 0.0
 
@@ -45,7 +49,10 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	resized.connect(_on_resized)
-	set_process(true)
+	_field_renderer = CrystalFieldRenderer.new()
+	_field_renderer.z_index = -1
+	add_child(_field_renderer)
+	set_process(false)
 	queue_redraw()
 
 
@@ -60,7 +67,9 @@ func set_state(game_state: BeadGameState, animate: bool = false) -> void:
 	_dragging = false
 	_drag_activated = false
 	_drag_group.clear()
+	_field_snapshot.clear()
 	if state == null:
+		_refresh_field_renderer()
 		queue_redraw()
 		return
 	CrystalLibrary.prepare(state.palette)
@@ -71,6 +80,8 @@ func set_state(game_state: BeadGameState, animate: bool = false) -> void:
 func set_interactive(value: bool) -> void:
 	interactive = value
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if interactive else Control.CURSOR_ARROW
+	_refresh_deposit_cache()
+	queue_redraw()
 
 
 func set_drop_preview(color_index: int, global_position: Vector2) -> void:
@@ -98,15 +109,21 @@ func _on_resized() -> void:
 func _rebuild_segment_data() -> void:
 	_segment_centers.clear()
 	_segment_order.clear()
+	_segment_rects.clear()
+	_cell_rects.clear()
 	if state == null:
 		return
 	for segment_index in state.segments.size():
 		var segment: Dictionary = state.segments[segment_index]
+		_segment_rects.append(segment.get("bounds", HexGridGenerator._bounds_of(segment["polygon"])))
 		var sum := Vector2.ZERO
 		var count := 0
+		var cell_rects: Array[Rect2] = []
 		for cell: Dictionary in segment["cells"]:
 			sum += cell["pos"]
 			count += 1
+			cell_rects.append(cell.get("rect", Rect2(cell["pos"], Vector2.ZERO)))
+		_cell_rects.append(cell_rects)
 		var center: Vector2
 		if count > 0:
 			center = sum / float(count)
@@ -126,8 +143,24 @@ func _rebuild_segment_data() -> void:
 func play_victory_settle() -> float:
 	if not motion_enabled:
 		return 0.0
+	for segment_index in state.segments.size():
+		for cell: Dictionary in state.segments[segment_index]["cells"]:
+			var bead_id := int(cell.get("bead_id", -1))
+			if bead_id < 0:
+				continue
+			var color_index := int(cell.get("color", -1))
+			if color_index < 0 or color_index >= state.palette.size():
+				continue
+			var visual := _new_visual(
+				bead_id,
+				state.palette[color_index],
+				segment_index,
+				_level_to_local(cell["pos"])
+			)
+			_visuals[bead_id] = visual
 	_victory_active = true
 	_victory_time = 0.0
+	_refresh_field_renderer()
 	set_process(true)
 	queue_redraw()
 	return 1.15
@@ -193,6 +226,7 @@ func sync_from_state(
 		_update_layout()
 	var should_animate := animate and motion_enabled
 	var seen: Dictionary = {}
+	var next_snapshot: Dictionary = {}
 	for segment_index in state.segments.size():
 		var cells: Array = state.segments[segment_index]["cells"]
 		for cell_index in cells.size():
@@ -204,6 +238,11 @@ func sync_from_state(
 			var target := _level_to_local(cell["pos"])
 			var color_idx := int(cell["color"])
 			var color: Color = state.palette[color_idx] if color_idx >= 0 and color_idx < state.palette.size() else BeadPalette.PINK
+			next_snapshot[bead_id] = {
+				"pos": target,
+				"color": color,
+				"segment": segment_index,
+			}
 			if _visuals.has(bead_id):
 				var visual: Dictionary = _visuals[bead_id]
 				visual["color"] = color
@@ -217,34 +256,31 @@ func sync_from_state(
 					visual["to"] = target
 					visual["animating"] = false
 					visual["scale"] = 1.0
+				continue
+			var had_previous := _field_snapshot.has(bead_id)
+			var has_spawn := spawn_positions.has(bead_id)
+			if not should_animate or (not has_spawn and not had_previous):
+				continue
+			var start := target
+			if has_spawn:
+				start = spawn_positions[bead_id]
 			else:
-				var start := target
-				var has_spawn := spawn_positions.has(bead_id)
-				if has_spawn:
-					start = spawn_positions[bead_id]
-				var fresh := {
-					"id": bead_id,
-					"color": color,
-					"segment": segment_index,
-					"pos": start,
-					"to": target,
-					"from": start,
-					"elapsed": 0.0,
-					"duration": 0.0,
-					"delay": 0.0,
-					"arc": 0.0,
-					"scale": 0.25 if has_spawn else 0.72,
-					"scale_from": 0.25 if has_spawn else 0.72,
-					"scale_to": 1.0,
-					"animating": false,
-					"remove_when_done": false,
-				}
-				_visuals[bead_id] = fresh
-				if should_animate:
-					if has_spawn:
-						_start_motion(fresh, target, FLIGHT_DURATION, 120.0 * _scale, 1.0, false, true)
-					else:
-						_start_motion(fresh, target, 0.22, 0.0, 1.0, false, true)
+				start = _field_snapshot[bead_id]["pos"]
+			if start.distance_to(target) <= 0.25 and not has_spawn:
+				continue
+			var fresh := _new_visual(bead_id, color, segment_index, start)
+			fresh["scale"] = 0.25 if has_spawn else 1.0
+			fresh["scale_from"] = float(fresh["scale"])
+			_visuals[bead_id] = fresh
+			_start_motion(
+				fresh,
+				target,
+				FLIGHT_DURATION if has_spawn else FALL_DURATION,
+				120.0 * _scale if has_spawn else 0.0,
+				1.0,
+				false,
+				has_spawn
+			)
 	var to_remove: Array[int] = []
 	for bead_id: int in _visuals.keys():
 		if seen.has(bead_id):
@@ -258,8 +294,56 @@ func sync_from_state(
 			to_remove.append(bead_id)
 	for bead_id in to_remove:
 		_visuals.erase(bead_id)
+	_field_snapshot = next_snapshot
+	_refresh_deposit_cache()
+	_refresh_field_renderer()
 	queue_redraw()
-	set_process(true)
+	set_process(_victory_active or _has_animations())
+
+
+func _new_visual(bead_id: int, color: Color, segment_index: int, position: Vector2) -> Dictionary:
+	return {
+		"id": bead_id,
+		"color": color,
+		"segment": segment_index,
+		"pos": position,
+		"to": position,
+		"from": position,
+		"elapsed": 0.0,
+		"duration": 0.0,
+		"delay": 0.0,
+		"arc": 0.0,
+		"scale": 1.0,
+		"scale_from": 1.0,
+		"scale_to": 1.0,
+		"animating": false,
+		"remove_when_done": false,
+	}
+
+
+func _refresh_field_renderer() -> void:
+	if not is_instance_valid(_field_renderer):
+		return
+	var excluded: Dictionary = {}
+	for bead_id: int in _visuals:
+		excluded[bead_id] = true
+	_field_renderer.configure(state, _scale, _offset, get_bead_diameter_px(), excluded)
+
+
+func _has_animations() -> bool:
+	for visual: Dictionary in _visuals.values():
+		if bool(visual.get("animating", false)):
+			return true
+	return false
+
+
+func _refresh_deposit_cache() -> void:
+	_depositable_segments.clear()
+	if state == null or not interactive:
+		return
+	for segment_index in state.segments.size():
+		if state.can_deposit(segment_index):
+			_depositable_segments[segment_index] = true
 
 
 func _start_motion(
@@ -321,24 +405,21 @@ func _process(delta: float) -> void:
 				finished.append(bead_id)
 	for bead_id in finished:
 		_visuals.erase(bead_id)
+	if not finished.is_empty():
+		_refresh_field_renderer()
 	if _victory_active:
 		_victory_time += delta
 		if _victory_time >= 1.15:
 			_victory_active = false
 			_victory_time = 0.0
+			_visuals.clear()
+			_refresh_field_renderer()
 		queue_redraw()
-	elif any_animation or _has_deposit_highlight() or _dragging:
+	elif any_animation:
 		_pulse += delta
 		queue_redraw()
-
-
-func _has_deposit_highlight() -> bool:
-	if state == null or not interactive:
-		return false
-	for segment_index in state.segments.size():
-		if state.can_deposit(segment_index):
-			return true
-	return false
+	else:
+		set_process(false)
 
 
 func get_bead_diameter_px() -> float:
@@ -354,7 +435,6 @@ func _draw() -> void:
 	draw_set_transform(_offset, 0.0, Vector2(_scale, _scale))
 	_draw_segment_fills()
 	_draw_segment_outlines()
-	_draw_empty_wells()
 	BeadDecor.draw_motif(self, String(state.level.get("motif", "none")), _layout_bounds, _pulse)
 	draw_set_transform(_offset, 0.0, Vector2(_scale, _scale))
 	_draw_ink_details()
@@ -378,9 +458,7 @@ func _draw_segment_fills() -> void:
 	for segment_index in _segment_order:
 		var polygon: PackedVector2Array = state.segments[segment_index]["polygon"]
 		var color := state.get_segment_target_color(segment_index)
-		var alpha := 0.10
-		if interactive and state.can_deposit(segment_index):
-			alpha = 0.14 + 0.02 * sin(_pulse * 3.4)
+		var alpha := 0.14 if _depositable_segments.has(segment_index) else 0.10
 		draw_colored_polygon(polygon, Color(color.r, color.g, color.b, alpha))
 
 
@@ -397,17 +475,6 @@ func _draw_segment_outlines() -> void:
 		if segment_index == _drop_preview_segment and _drop_preview_color == state.get_segment_target(segment_index):
 			var glow := Color(color.r, color.g, color.b, 0.95)
 			draw_polyline(closed, glow, width * 1.8, true)
-
-
-func _draw_empty_wells() -> void:
-	var bead_radius := float(state.level.get("bead_radius", 23.0))
-	for segment_index in _segment_order:
-		var color := state.get_segment_target_color(segment_index)
-		var well_color := Color(color.r, color.g, color.b, 0.22)
-		for cell: Dictionary in state.segments[segment_index]["cells"]:
-			if int(cell.get("bead_id", -1)) >= 0:
-				continue
-			draw_circle(cell["pos"], bead_radius * 0.76, well_color)
 
 
 func _draw_visuals() -> void:
@@ -502,9 +569,21 @@ func _handle_touch_move(local_position: Vector2) -> void:
 	_drag_current_pos = local_position
 	if not _drag_activated and _drag_current_pos.distance_to(_drag_start_pos) >= DRAG_THRESHOLD:
 		_drag_activated = true
-		for bead_id: int in _drag_group["bead_ids"]:
-			if _visuals.has(bead_id):
-				_visuals[bead_id]["dragging"] = true
+		var cells: Array = state.segments[_drag_segment]["cells"]
+		for cell_index: int in _drag_group["cells"]:
+			var cell: Dictionary = cells[cell_index]
+			var bead_id := int(cell["bead_id"])
+			var color_index := int(cell["color"])
+			if color_index < 0 or color_index >= state.palette.size():
+				continue
+			_visuals[bead_id] = _new_visual(
+				bead_id,
+				state.palette[color_index],
+				_drag_segment,
+				_drag_group["start_positions"][bead_id]
+			)
+			_visuals[bead_id]["dragging"] = true
+		_refresh_field_renderer()
 	if _drag_activated:
 		var offset := _drag_current_pos - _drag_start_pos
 		for bead_id: int in _drag_group["bead_ids"]:
@@ -514,7 +593,7 @@ func _handle_touch_move(local_position: Vector2) -> void:
 			visual["pos"] = _drag_group["start_positions"][bead_id] + offset
 			visual["scale"] = DRAG_SCALE
 		group_drag_moved.emit(get_global_transform() * local_position)
-	queue_redraw()
+		queue_redraw()
 
 
 func _handle_touch_up(local_position: Vector2) -> void:
@@ -559,8 +638,9 @@ func _start_drag(segment_index: int, cell_index: int, start_pos: Vector2) -> voi
 	for idx in group:
 		var chosen: Dictionary = cells[idx]
 		var bead_id := int(chosen["bead_id"])
+		var start_position := _level_to_local(chosen["pos"])
 		_drag_group["bead_ids"].append(bead_id)
-		_drag_group["start_positions"][bead_id] = _level_to_local(chosen["pos"])
+		_drag_group["start_positions"][bead_id] = start_position
 	
 	group_drag_started.emit(segment_index, cell_index, group)
 	queue_redraw()
@@ -574,13 +654,18 @@ func _end_drag(target_segment: int, release_pos: Vector2) -> void:
 		_drag_segment = -1
 		queue_redraw()
 		return
+	var was_activated := _drag_activated
 	for bead_id: int in _drag_group["bead_ids"]:
-		if _visuals.has(bead_id):
+		if not was_activated:
+			_visuals.erase(bead_id)
+		elif _visuals.has(bead_id):
 			_visuals[bead_id]["dragging"] = false
 	_dragging = false
 	_drag_activated = false
 	_drag_group.clear()
 	_drag_segment = -1
+	if was_activated:
+		_refresh_field_renderer()
 	queue_redraw()
 
 
@@ -599,8 +684,10 @@ func _find_segment_at(local_position: Vector2) -> int:
 		return -1
 	var level_point := local_to_level(local_position)
 	for segment_index in state.segments.size():
+		if segment_index >= _segment_rects.size() or not _segment_rects[segment_index].has_point(level_point):
+			continue
 		var polygon: PackedVector2Array = state.segments[segment_index]["polygon"]
-		if Geometry2D.is_point_in_polygon(level_point, polygon) or _distance_to_polygon(level_point, polygon) <= 18.0:
+		if Geometry2D.is_point_in_polygon(level_point, polygon):
 			return segment_index
 	return -1
 
@@ -621,14 +708,23 @@ func _board_local_from_global(global_point: Vector2) -> Vector2:
 
 func _pick_cell(local_position: Vector2) -> Dictionary:
 	var best := {}
-	var best_distance := _bead_radius_px * 1.12
+	var level_point := local_to_level(local_position)
+	var best_distance := float(state.level.get("bead_radius", 23.0)) * 1.12
 	for segment_index in state.segments.size():
+		if segment_index >= _segment_rects.size() or not _segment_rects[segment_index].has_point(level_point):
+			continue
+		var polygon: PackedVector2Array = state.segments[segment_index]["polygon"]
+		if not Geometry2D.is_point_in_polygon(level_point, polygon):
+			continue
 		var cells: Array = state.segments[segment_index]["cells"]
+		var rects: Array = _cell_rects[segment_index]
 		for cell_index in cells.size():
 			if int(cells[cell_index].get("bead_id", -1)) < 0:
 				continue
-			var center := _level_to_local(cells[cell_index]["pos"])
-			var distance := center.distance_to(local_position)
+			if cell_index >= rects.size() or not rects[cell_index].has_point(level_point):
+				continue
+			var center: Vector2 = cells[cell_index]["pos"]
+			var distance := center.distance_to(level_point)
 			if distance <= best_distance:
 				best_distance = distance
 				best = {"segment": segment_index, "cell": cell_index}
@@ -640,14 +736,6 @@ func _closed(polygon: PackedVector2Array) -> PackedVector2Array:
 	if not result.is_empty():
 		result.append(result[0])
 	return result
-
-
-func _distance_to_polygon(point: Vector2, polygon: PackedVector2Array) -> float:
-	var best := INF
-	for i in polygon.size():
-		var closest := Geometry2D.get_closest_point_to_segment(point, polygon[i], polygon[(i + 1) % polygon.size()])
-		best = minf(best, point.distance_to(closest))
-	return best
 
 
 static func _quadratic_bezier(a: Vector2, control: Vector2, b: Vector2, t: float) -> Vector2:

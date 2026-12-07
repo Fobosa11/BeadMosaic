@@ -4,9 +4,9 @@
   "subtitle": "A tropical fish in blue, yellow and tangerine.",
   "order": 9,
   "difficulty": 1,
-  "bead_radius": 20.0,
-  "tray_capacity": 36,
-  "tray_columns": 12,
+  "bead_radius": 12.1,
+  "tray_capacity": 60,
+  "tray_columns": 15,
   "seed": 90009,
   "motif": "none",
   "par_moves": 45,
@@ -451,7 +451,7 @@
     {
       "id": "region_124",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           127.6745,
@@ -11644,7 +11644,7 @@
     {
       "id": "region_129",
       "name": "periwinkle",
-      "target_color": "#7d95f4",
+      "target_color": "#4361EE",
       "polygon": [
         [
           131.2111,
@@ -13004,7 +13004,7 @@
     {
       "id": "region_132",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           135.5355,
@@ -14129,7 +14129,7 @@
     {
       "id": "region_128",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           129.6027,
@@ -15113,7 +15113,7 @@
     {
       "id": "region_130",
       "name": "blue",
-      "target_color": "#1e60bd",
+      "target_color": "#00B4D8",
       "polygon": [
         [
           125.3833,
@@ -15753,7 +15753,7 @@
     {
       "id": "region_131",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           122.2794,
@@ -16345,7 +16345,7 @@
     {
       "id": "region_126",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           121.7737,
@@ -16705,7 +16705,7 @@
     {
       "id": "region_127",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           118.763,
@@ -17161,7 +17161,7 @@
     {
       "id": "region_135",
       "name": "sky",
-      "target_color": "#77c9f0",
+      "target_color": "#43AA8B",
       "polygon": [
         [
           112.4725,
@@ -17697,7 +17697,7 @@
     {
       "id": "region_136",
       "name": "periwinkle",
-      "target_color": "#7d95f4",
+      "target_color": "#4361EE",
       "polygon": [
         [
           115.4674,
@@ -18057,7 +18057,7 @@
     {
       "id": "region_137",
       "name": "teal",
-      "target_color": "#15b5a4",
+      "target_color": "#8338EC",
       "polygon": [
         [
           119.5566,
@@ -18689,7 +18689,7 @@
     {
       "id": "region_138",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#F3722C",
       "polygon": [
         [
           124.1124,
@@ -19177,7 +19177,7 @@
     {
       "id": "region_125",
       "name": "sky",
-      "target_color": "#77c9f0",
+      "target_color": "#43AA8B",
       "polygon": [
         [
           128.8026,
@@ -19569,7 +19569,7 @@
     {
       "id": "region_140",
       "name": "blue",
-      "target_color": "#1e60bd",
+      "target_color": "#F72585",
       "polygon": [
         [
           127.2579,
@@ -20113,7 +20113,7 @@
     {
       "id": "region_133",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#6F4518",
       "polygon": [
         [
           135.206,
@@ -20556,7 +20556,7 @@
     {
       "id": "region_134",
       "name": "orange",
-      "target_color": "#f28a22",
+      "target_color": "#FFF3B0",
       "polygon": [
         [
           136.2778,

@@ -4,9 +4,9 @@
   "subtitle": "A cool slice with a bright green rind.",
   "order": 2,
   "difficulty": 2,
-  "bead_radius": 20.0,
-  "tray_capacity": 36,
-  "tray_columns": 12,
+  "bead_radius": 12.3,
+  "tray_capacity": 60,
+  "tray_columns": 15,
   "seed": 23002,
   "motif": "none",
   "par_moves": 45,
@@ -259,7 +259,7 @@
     {
       "id": "region_179",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           68.0029,
@@ -4468,7 +4468,7 @@
     {
       "id": "region_177",
       "name": "green",
-      "target_color": "#25b04c",
+      "target_color": "#43AA8B",
       "polygon": [
         [
           69.4338,
@@ -5196,7 +5196,7 @@
     {
       "id": "region_178",
       "name": "green",
-      "target_color": "#25b04c",
+      "target_color": "#43AA8B",
       "polygon": [
         [
           70.147,
@@ -5892,7 +5892,7 @@
     {
       "id": "region_188",
       "name": "sky",
-      "target_color": "#77c9f0",
+      "target_color": "#4361EE",
       "polygon": [
         [
           69.7354,
@@ -6479,7 +6479,7 @@
     {
       "id": "region_186",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           62.8487,
@@ -6970,7 +6970,7 @@
     {
       "id": "region_184",
       "name": "brown",
-      "target_color": "#925b37",
+      "target_color": "#6F4518",
       "polygon": [
         [
           72.6028,
@@ -7461,7 +7461,7 @@
     {
       "id": "region_182",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           59.8594,
@@ -8000,7 +8000,7 @@
     {
       "id": "region_190",
       "name": "sky",
-      "target_color": "#77c9f0",
+      "target_color": "#4361EE",
       "polygon": [
         [
           66.3987,
@@ -8539,7 +8539,7 @@
     {
       "id": "region_180",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           66.3345,
@@ -9078,7 +9078,7 @@
     {
       "id": "region_189",
       "name": "sky",
-      "target_color": "#77c9f0",
+      "target_color": "#4361EE",
       "polygon": [
         [
           70.5348,
@@ -9374,7 +9374,7 @@
     {
       "id": "region_187",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#8338EC",
       "polygon": [
         [
           63.83,
@@ -9622,7 +9622,7 @@
     {
       "id": "region_185",
       "name": "brown",
-      "target_color": "#925b37",
+      "target_color": "#00B4D8",
       "polygon": [
         [
           73.7277,
@@ -9822,7 +9822,7 @@
     {
       "id": "region_181",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           67.1233,
@@ -10118,7 +10118,7 @@
     {
       "id": "region_191",
       "name": "sky",
-      "target_color": "#77c9f0",
+      "target_color": "#FFF3B0",
       "polygon": [
         [
           67.3492,

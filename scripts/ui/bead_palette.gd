@@ -24,15 +24,6 @@ const LILAC := Color(0.827, 0.769, 1.0, 1.0)
 const PINK := Color(1.0, 0.561, 0.780, 1.0)
 const GOLD := Color(1.0, 0.674, 0.208, 1.0)
 const GOLD_DARK := Color(0.843, 0.486, 0.094, 1.0)
-const CRYSTAL_COLORS: Array[Color] = [
-	Color("#FFD600"),
-	Color("#FF1E7A"),
-	Color("#00B4FF"),
-	Color("#FF6D00"),
-	Color("#00C853"),
-	Color("#8E24AA"),
-]
-
 const BEAD_RAINBOW: Array[Color] = [
 	CORAL, AMBER, MINT, SKY, VIOLET, PINK, TEAL, ORANGE, BLUE,
 ]
@@ -57,17 +48,6 @@ static func from_hex(value: String, fallback: Color = CORAL) -> Color:
 	if not clean.begins_with("#") and clean.length() == 6:
 		clean = "#" + clean
 	return Color.from_string(clean, fallback)
-
-
-static func vibrant_crystal_color(color: Color) -> Color:
-	var nearest := CRYSTAL_COLORS[0]
-	var nearest_distance := INF
-	for candidate in CRYSTAL_COLORS:
-		var distance := absf(color.r - candidate.r) + absf(color.g - candidate.g) + absf(color.b - candidate.b)
-		if distance < nearest_distance:
-			nearest_distance = distance
-			nearest = candidate
-	return nearest
 
 
 static func human_name(color: Color) -> String:

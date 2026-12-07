@@ -4,9 +4,9 @@
   "subtitle": "Pink frosting, a golden wrapper and sugar sprinkles.",
   "order": 8,
   "difficulty": 4,
-  "bead_radius": 20.0,
-  "tray_capacity": 36,
-  "tray_columns": 12,
+  "bead_radius": 12.4,
+  "tray_capacity": 60,
+  "tray_columns": 15,
   "seed": 89008,
   "motif": "none",
   "par_moves": 45,
@@ -16,7 +16,7 @@
     {
       "id": "region_67",
       "name": "pink",
-      "target_color": "#f47ba1",
+      "target_color": "#F72585",
       "polygon": [
         [
           96.654,
@@ -3753,7 +3753,7 @@
     {
       "id": "region_76",
       "name": "pink",
-      "target_color": "#f47ba1",
+      "target_color": "#F72585",
       "polygon": [
         [
           98.2222,
@@ -6902,7 +6902,7 @@
     {
       "id": "region_87",
       "name": "pink",
-      "target_color": "#f47ba1",
+      "target_color": "#F72585",
       "polygon": [
         [
           96.5748,
@@ -9471,7 +9471,7 @@
     {
       "id": "region_63",
       "name": "tan",
-      "target_color": "#e7c093",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           99.4478,
@@ -10063,7 +10063,7 @@
     {
       "id": "region_62",
       "name": "cream",
-      "target_color": "#f8f0e2",
+      "target_color": "#FFF3B0",
       "polygon": [
         [
           91.5495,
@@ -10599,7 +10599,7 @@
     {
       "id": "region_61",
       "name": "cream",
-      "target_color": "#f8f0e2",
+      "target_color": "#FFF3B0",
       "polygon": [
         [
           94.4352,
@@ -10911,7 +10911,7 @@
     {
       "id": "region_60",
       "name": "tan",
-      "target_color": "#e7c093",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           96.5946,
@@ -11351,7 +11351,7 @@
     {
       "id": "region_65",
       "name": "cream",
-      "target_color": "#f8f0e2",
+      "target_color": "#FFF3B0",
       "polygon": [
         [
           101.6639,
@@ -11887,7 +11887,7 @@
     {
       "id": "region_64",
       "name": "tan",
-      "target_color": "#e7c093",
+      "target_color": "#F9C74F",
       "polygon": [
         [
           88.5712,
@@ -12471,7 +12471,7 @@
     {
       "id": "region_68",
       "name": "red",
-      "target_color": "#e02b3a",
+      "target_color": "#F94144",
       "polygon": [
         [
           96.5238,
@@ -12962,7 +12962,7 @@
     {
       "id": "region_74",
       "name": "magenta",
-      "target_color": "#d43cb0",
+      "target_color": "#8338EC",
       "polygon": [
         [
           84.9436,
@@ -13501,7 +13501,7 @@
     {
       "id": "region_88",
       "name": "rose",
-      "target_color": "#f5aec3",
+      "target_color": "#F3722C",
       "polygon": [
         [
           95.4415,
@@ -14088,7 +14088,7 @@
     {
       "id": "region_85",
       "name": "pink",
-      "target_color": "#f47ba1",
+      "target_color": "#F72585",
       "polygon": [
         [
           101.7652,
@@ -14627,7 +14627,7 @@
     {
       "id": "region_83",
       "name": "rose",
-      "target_color": "#f5aec3",
+      "target_color": "#F3722C",
       "polygon": [
         [
           87.7391,
@@ -15070,7 +15070,7 @@
     {
       "id": "region_79",
       "name": "pink",
-      "target_color": "#f47ba1",
+      "target_color": "#F72585",
       "polygon": [
         [
           95.4896,
@@ -15609,7 +15609,7 @@
     {
       "id": "region_90",
       "name": "pink",
-      "target_color": "#f47ba1",
+      "target_color": "#F72585",
       "polygon": [
         [
           98.0735,
@@ -16052,7 +16052,7 @@
     {
       "id": "region_92",
       "name": "pink",
-      "target_color": "#f47ba1",
+      "target_color": "#F72585",
       "polygon": [
         [
           90.2807,
@@ -16447,7 +16447,7 @@
     {
       "id": "region_70",
       "name": "magenta",
-      "target_color": "#d43cb0",
+      "target_color": "#8338EC",
       "polygon": [
         [
           90.091,
@@ -17570,7 +17570,7 @@
     {
       "id": "region_72",
       "name": "magenta",
-      "target_color": "#d43cb0",
+      "target_color": "#8338EC",
       "polygon": [
         [
           103.4469,
@@ -18157,7 +18157,7 @@
     {
       "id": "region_77",
       "name": "pink",
-      "target_color": "#f47ba1",
+      "target_color": "#F72585",
       "polygon": [
         [
           99.2502,
@@ -18600,7 +18600,7 @@
     {
       "id": "region_94",
       "name": "rose",
-      "target_color": "#f5aec3",
+      "target_color": "#F3722C",
       "polygon": [
         [
           95.8,
@@ -19091,7 +19091,7 @@
     {
       "id": "region_81",
       "name": "rose",
-      "target_color": "#f5aec3",
+      "target_color": "#F3722C",
       "polygon": [
         [
           89.8238,
@@ -19582,7 +19582,7 @@
     {
       "id": "region_75",
       "name": "magenta",
-      "target_color": "#d43cb0",
+      "target_color": "#8338EC",
       "polygon": [
         [
           85.6245,
@@ -19878,7 +19878,7 @@
     {
       "id": "region_89",
       "name": "rose",
-      "target_color": "#f5aec3",
+      "target_color": "#F3722C",
       "polygon": [
         [
           96.0834,
@@ -20126,7 +20126,7 @@
     {
       "id": "region_69",
       "name": "magenta",
-      "target_color": "#d43cb0",
+      "target_color": "#8338EC",
       "polygon": [
         [
           98.4098,
@@ -20326,7 +20326,7 @@
     {
       "id": "region_93",
       "name": "pink",
-      "target_color": "#f47ba1",
+      "target_color": "#F72585",
       "polygon": [
         [
           91.5581,
@@ -20526,7 +20526,7 @@
     {
       "id": "region_86",
       "name": "pink",
-      "target_color": "#f47ba1",
+      "target_color": "#F72585",
       "polygon": [
         [
           102.9482,
@@ -20774,7 +20774,7 @@
     {
       "id": "region_91",
       "name": "brown",
-      "target_color": "#925b37",
+      "target_color": "#6F4518",
       "polygon": [
         [
           98.652,
@@ -20974,7 +20974,7 @@
     {
       "id": "region_80",
       "name": "yellow",
-      "target_color": "#f5d22e",
+      "target_color": "#43AA8B",
       "polygon": [
         [
           96.4215,
@@ -21270,7 +21270,7 @@
     {
       "id": "region_84",
       "name": "brown",
-      "target_color": "#925b37",
+      "target_color": "#6F4518",
       "polygon": [
         [
           88.2383,
@@ -21470,7 +21470,7 @@
     {
       "id": "region_82",
       "name": "green",
-      "target_color": "#25b04c",
+      "target_color": "#00B4D8",
       "polygon": [
         [
           90.7579,
@@ -21718,7 +21718,7 @@
     {
       "id": "region_95",
       "name": "teal",
-      "target_color": "#15b5a4",
+      "target_color": "#43AA8B",
       "polygon": [
         [
           96.6933,
@@ -21918,7 +21918,7 @@
     {
       "id": "region_73",
       "name": "magenta",
-      "target_color": "#d43cb0",
+      "target_color": "#8338EC",
       "polygon": [
         [
           104.5717,
@@ -22214,7 +22214,7 @@
     {
       "id": "region_78",
       "name": "rose",
-      "target_color": "#f5aec3",
+      "target_color": "#F3722C",
       "polygon": [
         [
           99.9855,
@@ -22414,7 +22414,7 @@
     {
       "id": "region_71",
       "name": "pink",
-      "target_color": "#f47ba1",
+      "target_color": "#F72585",
       "polygon": [
         [
           90.6543,

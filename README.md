@@ -105,7 +105,7 @@ BeadMosaic/
 ├─ tests/                        # headless-тесты
 ├─ tools/                        # vector/raster generators, сборка APK
 ├─ docs/reference/contours-vector.svg  # исходные векторные контуры
-├─ docs/reference/vector_levels/       # превью и JSON векторной сборки
+├─ docs/reference/vector_levels/       # контрольные превью векторной сборки
 └─ docs/                         # скриншоты и документация
 ```
 
@@ -223,8 +223,8 @@ $env:ANDROID_HOME = "C:\Users\user\AppData\Local\Android\Sdk"
 $env:TEMP = "$PWD\build\javatmp"
 $env:TMP = $env:TEMP
 & $env:GODOT_BIN --headless --path . --import
-& $env:GODOT_BIN --headless --path . --export-debug "Android" "$PWD\build\BeadMosaic-debug.apk"
-& "$env:ANDROID_HOME\build-tools\34.0.0\apksigner.bat" verify --verbose "$PWD\build\BeadMosaic-debug.apk"
+& $env:GODOT_BIN --headless --path . --export-debug "Android" "$PWD\dist\BeadMosaic-1.1.0-debug.apk"
+& "$env:ANDROID_HOME\build-tools\34.0.0\apksigner.bat" verify --verbose "$PWD\dist\BeadMosaic-1.1.0-debug.apk"
 ```
 
 Установка:
